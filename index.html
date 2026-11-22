@@ -359,6 +359,14 @@ tr.jr td:nth-child(5){border-top-color:var(--bd2)}
 .kpi b{font-size:40px}
 }
 @media(prefers-reduced-motion:reduce){.tabs button[data-go="add"]::before{animation:none}}
+
+/* ===== v22: ซ่อนบอท + แก้เมนูบนมือถือ ===== */
+#bot{display:none!important}
+header,header.x{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+header::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.mp{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}
+.menu summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:700px){.mp{position:fixed!important;z-index:60}}
 </style>
 </head>
 <body data-tab="dash">
@@ -366,7 +374,7 @@ tr.jr td:nth-child(5){border-top-color:var(--bd2)}
 <div class="wrap">
 <header>
   <div><h1>🛠️ Process and System Design Engineering Innovation ·บันทึกงานช่าง</h1><p>บันทึกงาน สรุปรายเดือน กราฟ และส่งรายงานเข้า LINE</p></div>
-  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงบอท: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
+  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button" style="display:none">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงแจ้งเตือน: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
 </header>
 
 <nav class="tabs" id="tabs"><button type="button" data-go="list"><i>📋</i><span>รายการ</span></button><button type="button" data-go="add"><i>➕</i><span>เพิ่มงาน</span></button><button type="button" data-go="dash" class="on"><i>📊</i><span>แดชบอร์ด</span></button></nav>
@@ -1030,11 +1038,12 @@ function botSay(t,ms,sp){
 }
 function botJump(){var j=$('botJ');if(RM)return;j.classList.remove('jump');void j.offsetWidth;j.classList.add('jump')}
 function botReact(m){
-  m=String(m||'');
-  if(m.indexOf('บันทึกงานเรียบร้อย')>=0)botSay('บันทึกงานเรียบร้อยครับ 📝',2600,true);
-  else if(m.indexOf('แก้ไขข้อมูลเรียบร้อย')>=0)botSay('แก้ไขข้อมูลเรียบร้อยครับ ✏️',2600,true);
-  else if(m.indexOf('ซิงก์เรียบร้อย')>=0)botSay('ซิงก์ข้อมูลเรียบร้อย ☁️',2600,true);
-  else if(m.indexOf('กรุณากรอกข้อมูลให้ครบ')>=0)botSay('ยังกรอกไม่ครบนะ ลองเช็กอีกที 🧐',2800,true);
+  m=String(m||'');var t='';
+  if(m.indexOf('บันทึกงานเรียบร้อย')>=0)t='บันทึกงานเรียบร้อยครับ';
+  else if(m.indexOf('แก้ไขข้อมูลเรียบร้อย')>=0)t='แก้ไขข้อมูลเรียบร้อยครับ';
+  else if(m.indexOf('ซิงก์เรียบร้อย')>=0)t='ซิงก์ข้อมูลเรียบร้อย';
+  else if(m.indexOf('กรุณากรอกข้อมูลให้ครบ')>=0)t='ยังกรอกไม่ครบนะ ลองเช็กอีกที';
+  if(t)botSpeak(t);
 }
 function botTick(ts){
   if(!BOT.on)return;
@@ -1074,12 +1083,12 @@ $('botBtn').addEventListener('click',function(){
 });
 $('bot').addEventListener('click',function(){if(BOT.mode==='run')return;botJump();botSay(botPick(),4500,true)});
 window.addEventListener('resize',function(){var max=Math.max(6,innerWidth-botW()-6);if(BOT.x>max)BOT.x=max;if(BOT.on)botPlace()});
-var botOff=false;try{botOff=localStorage.getItem('botOff')==='1'}catch(e){}
+var botOff=true;try{botOff=localStorage.getItem('botOff')==='1'}catch(e){}
 (function(){
   var vb=$('voiceBtn');
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){vb.style.display='none';return}
   try{BV.on=localStorage.getItem('botVoice')!=='0'}catch(e){}
-  function lab(){vb.textContent=BV.on?'🔊 เสียงบอท: เปิด':'🔇 เสียงบอท: ปิด'}
+  function lab(){vb.textContent=BV.on?'🔊 เสียงแจ้งเตือน: เปิด':'🔇 เสียงแจ้งเตือน: ปิด'}
   lab();
   try{window.speechSynthesis.getVoices()}catch(e){}
   vb.addEventListener('click',function(){
