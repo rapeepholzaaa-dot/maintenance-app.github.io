@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Process and System Design Engineering Innovation·บันทึกงานช่าง (v18)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef2f8;--card:#fff;--text:#1f2a44;--muted:#6b7794;--border:#dde3ef;--p:#4f46e5;--p2:#06b6d4;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--line:#06c755;--soft:#f5f7fc;--bd2:#b8c1d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1424;--card:#1a2038;--text:#e8ecf8;--muted:#98a3c4;--border:#2c3558;--soft:#222a47;--bd2:#4a5580;color-scheme:dark}}
@@ -149,13 +150,80 @@ body[data-tab="dash"] [data-tab]:not([data-tab="dash"]),body[data-tab="add"] [da
 .dr b{font-weight:700}.dr em{font-style:normal;color:var(--bad);font-weight:700;white-space:nowrap}
 @media(max-width:700px){.dk{grid-template-columns:1fr 1fr}}
 </style>
+<style>
+/* ===== v19: Modern Clean theme (A: ฟ้า-คราม) — แก้เฉพาะหน้าตา ไม่แตะระบบ ===== */
+:root{--bg:#f3f6fb;--card:#fff;--text:#0f1b33;--muted:#64708a;--border:#e3e9f3;--p:#2563eb;--p2:#0ea5e9;--soft:#f3f6fb;--bd2:#c9d3e6;--ok:#059669;--warn:#d97706;--bad:#dc2626;--sh:0 1px 2px rgba(15,27,51,.04),0 6px 20px rgba(15,27,51,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a111f;--card:#111b30;--text:#e7edf9;--muted:#93a0bd;--border:#1f2c48;--soft:#0d1627;--bd2:#33426a;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{--bg:#0a111f;--card:#111b30;--text:#e7edf9;--muted:#93a0bd;--border:#1f2c48;--soft:#0d1627;--bd2:#33426a;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+body{font-family:'IBM Plex Sans Thai','Noto Sans Thai','Sarabun','Segoe UI',Tahoma,sans-serif;line-height:1.55;background-image:radial-gradient(1000px 420px at 0% -5%,rgba(37,99,235,.09),transparent 60%),radial-gradient(800px 400px at 100% 0%,rgba(14,165,233,.07),transparent 60%);background-attachment:fixed}
+header{background:linear-gradient(120deg,#0f2a6b,#1d4ed8 60%,#0ea5e9);animation:none;border-radius:20px;padding:20px 24px;box-shadow:0 10px 30px rgba(29,78,216,.22);position:relative;z-index:6}
+header h1{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+header p{font-size:13.5px;opacity:.85}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;padding:9px 16px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.22);user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{background:rgba(255,255,255,.26)}
+.menu[open] summary{background:#fff;color:#1d4ed8}
+.mp{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px;box-shadow:0 18px 48px rgba(15,27,51,.28);display:flex;flex-direction:column;gap:2px}
+.mp button{background:transparent;color:var(--text);text-align:left;font-weight:500;padding:11px 12px;border-radius:10px}
+.mp button:hover{background:var(--soft);filter:none;transform:none}
+.card{border-radius:18px;box-shadow:var(--sh);padding:22px}
+.card h2{border-left:0;padding-left:0;font-size:16px;font-weight:700}
+.kpis{gap:14px}
+.kpi{background:var(--card)!important;color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:var(--sh);padding:18px 18px 16px;border-top:4px solid var(--a,#2563eb)}
+.kpi span{color:var(--muted);font-weight:600;font-size:13.5px;opacity:1}
+.kpi b{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.kpi::after{opacity:.1;font-size:56px}
+.k1{--a:#2563eb}.k2{--a:#059669}.k3{--a:#d97706}.k4{--a:#0ea5e9}
+.dk div{border-radius:16px;box-shadow:var(--sh)}
+.dk b{font-weight:700;letter-spacing:-.02em}
+input,select,textarea{border-radius:12px;background:var(--card);border:1.5px solid var(--border)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(37,99,235,.25);border-color:var(--p)}
+#jobForm label{border-left:0;padding-left:0;font-size:14.5px;font-weight:700;color:var(--text)}
+#jobForm input,#jobForm select,#jobForm textarea{border:1.5px solid var(--border);border-radius:14px;background:var(--soft)}
+#jobForm input:focus,#jobForm select:focus,#jobForm textarea:focus{background:var(--card);border-color:var(--p)}
+button{border-radius:12px;font-weight:600;background:var(--p)}
+button:hover{filter:none;background:#1d4ed8;transform:none}
+.b-main{background:linear-gradient(135deg,#2563eb,#0ea5e9);border-radius:14px;box-shadow:0 8px 20px rgba(37,99,235,.28)}
+.b-main:hover{background:linear-gradient(135deg,#1d4ed8,#0284c7)}
+.b-gray{background:var(--soft);color:var(--text);border:1px solid var(--border)}
+.b-gray:hover{background:var(--border)}
+.b-line:hover{background:#05b04c}.b-ok:hover{background:#047857}.b-del:hover{background:#b91c1c}
+.tabs{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px;gap:4px;box-shadow:var(--sh)}
+.tabs button{border:0;background:transparent;color:var(--muted);border-radius:12px;font-size:14.5px;padding:11px 6px}
+.tabs button:hover{background:var(--soft);color:var(--text)}
+.tabs button.on{background:var(--p);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.tw{border-radius:14px;border-color:var(--border)}
+th{background:var(--soft);color:var(--muted);font-weight:700;font-size:12.5px;border-bottom:1px solid var(--border)}
+th:first-child,th:last-child{border-radius:0}
+td{border-bottom:1px solid var(--border)}
+tr.dh td{background:color-mix(in srgb,var(--dc) 11%,var(--card));font-weight:700}
+tr.dh:hover td{background:color-mix(in srgb,var(--dc) 18%,var(--card))}
+.badge{font-weight:600;padding:4px 10px}
+.s-ok{background:rgba(5,150,105,.12);color:#047857}.s-wait{background:rgba(217,119,6,.14);color:#b45309}
+.dr{border-radius:12px;background:var(--card)}.dr:hover{background:var(--soft);transform:none}
+.psum{border-radius:14px}
+.bbl{border-width:1.5px;border-radius:16px}
+#toast,#undo{background:#0f1b33}
+@media(max-width:700px){
+body{padding:12px 12px calc(96px + env(safe-area-inset-bottom,0px))}
+header{padding:16px 18px;border-radius:18px}
+header h1{font-size:17px}
+.mp{right:0;max-width:calc(100vw - 44px)}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:12;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 10px 32px rgba(15,27,51,.22)}
+#bot{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+#undo{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.kpi b{font-size:26px}
+}
+</style>
 </head>
 <body data-tab="dash">
 <div id="bgImg"></div>
 <div class="wrap">
 <header>
   <div><h1>🛠️ Process and System Design Engineering Innovation ·บันทึกงานช่าง</h1><p>บันทึกงาน สรุปรายเดือน กราฟ และส่งรายงานเข้า LINE</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b-ghost" id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button class="b-ghost" id="themeBtn" type="button">🌓 โหมดสี</button><button class="b-ghost" id="botBtn" type="button">🤖 บอท: เปิด</button><button class="b-ghost" id="voiceBtn" type="button">🔊 เสียงบอท: เปิด</button><button class="b-ghost" id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button class="b-ghost" id="syncCfgBtn" type="button">⚙️</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div>
+  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงบอท: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
 </header>
 
 <nav class="tabs" id="tabs"><button type="button" data-go="add">➕ เพิ่มงาน</button><button type="button" data-go="list">📋 รายการ</button><button type="button" data-go="dash" class="on">📊 แดชบอร์ด</button></nav>
@@ -874,5 +942,6 @@ render();
 initSync();
 })();
 </script>
+<script>document.addEventListener("click",function(e){var m=document.getElementById("menu");if(m&&m.open&&!m.contains(e.target))m.open=false;else if(m&&m.open&&e.target.closest(".mp button")&&e.target.id!=="themeBtn")setTimeout(function(){m.open=false},0)});</script>
 </body>
 </html>
