@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark">
+<html lang="th" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -367,6 +367,27 @@ header::before{content:"";position:absolute;inset:0;border-radius:inherit;z-inde
 .mp{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}
 .menu summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:700px){.mp{position:fixed!important;z-index:60}}
+/* ===== v23: รายการ (ปุ่มเล็กลง/ตัวอักษรงานใหญ่ขึ้น/ไม่แสดงรายได้) + ธีมสว่างเป็นค่าเริ่มต้น ===== */
+th:nth-child(6),tr.jr td:nth-child(6){display:none!important}
+.dt{font-size:15.5px;font-weight:500;line-height:1.5;color:var(--text)}
+.acts{gap:6px}
+.ib{width:36px;height:32px;font-size:15px}
+@media(max-width:700px){
+tr.jr{grid-template-areas:"cu st" "wk tm" "ty ty" "dt dt" "ac ac"}
+tr.jr td:nth-child(5){padding-top:10px}
+.dt{font-size:17px;line-height:1.55;-webkit-line-clamp:4}
+.acts{display:flex;justify-content:flex-end;gap:8px}
+.ib{flex:0 0 50px;width:50px;height:36px;font-size:17px;border-radius:12px}
+}
+/* ธีมสว่าง (ค่าเริ่มต้น) */
+:root[data-theme="light"] header{background:linear-gradient(120deg,#0f2a6b,#1d4ed8 60%,#0ea5e9)!important;color:#fff;border-color:transparent}
+:root[data-theme="light"] header::before{display:none}
+:root[data-theme="light"] .s-ok{background:rgba(5,150,105,.12);color:#047857;box-shadow:none}
+:root[data-theme="light"] .s-wait{background:rgba(217,119,6,.14);color:#b45309;box-shadow:none}
+:root[data-theme="light"] .seg button.on,:root[data-theme="light"] .seg button.on:hover{background:rgba(37,99,235,.1);border-color:#2563eb;color:#1d4ed8;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+:root[data-theme="light"] .b-main,:root[data-theme="light"] #saveBtn{background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff;box-shadow:0 10px 26px rgba(79,70,229,.35)!important}
+:root[data-theme="light"] .card,:root[data-theme="light"] tr.jr{background:color-mix(in srgb,var(--card) 92%,transparent)}
+@media(min-width:701px){:root[data-theme="light"] .tabs button.on{background:var(--tc);color:#fff}}
 </style>
 </head>
 <body data-tab="dash">
@@ -648,7 +669,7 @@ function table(jobs){
   var h='';
   groups.forEach(function(g,i){
     var open=DOPEN.hasOwnProperty(g.d)?DOPEN[g.d]:(anyF||i<2),L=dLabel(g.d);
-    h+='<tr class="dh'+(open?' open':'')+'" data-d="'+esc(g.d)+'" style="--dc:'+L.c+'" tabindex="0" role="button" aria-expanded="'+open+'"><td colspan="8"><div class="in"><span class="ar">▶</span>📅 '+esc(L.txt)+'<span class="meta">'+(g.done+g.wait)+' งาน · ✅ '+g.done+(g.wait?' · ⏳ '+g.wait:'')+' · '+money(g.sum)+' บาท</span></div></td></tr>';
+    h+='<tr class="dh'+(open?' open':'')+'" data-d="'+esc(g.d)+'" style="--dc:'+L.c+'" tabindex="0" role="button" aria-expanded="'+open+'"><td colspan="8"><div class="in"><span class="ar">▶</span>📅 '+esc(L.txt)+'<span class="meta">'+(g.done+g.wait)+' งาน · ✅ '+g.done+(g.wait?' · ⏳ '+g.wait:'')+'</span></div></td></tr>';
     g.rows.forEach(function(r){
       var j=r.j,ok=j.status===DONE,multi=r.n>1,tip=multi?' title="มีผลกับทั้งงาน (ทุกคนที่ทำร่วมกัน)"':'';
       var others=wl(j).filter(function(x){return x!==r.w}).join(', ');
