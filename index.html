@@ -388,6 +388,24 @@ tr.jr td:nth-child(5){padding-top:10px}
 :root[data-theme="light"] .b-main,:root[data-theme="light"] #saveBtn{background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff;box-shadow:0 10px 26px rgba(79,70,229,.35)!important}
 :root[data-theme="light"] .card,:root[data-theme="light"] tr.jr{background:color-mix(in srgb,var(--card) 92%,transparent)}
 @media(min-width:701px){:root[data-theme="light"] .tabs button.on{background:var(--tc);color:#fff}}
+
+/* ===== v24: ปุ่มจัดการพับได้ กันนิ้วโดน ===== */
+.mbtn{display:none}
+@media(max-width:700px){
+tr.jr td:nth-child(8){display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mbtn{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--muted);border:1px solid var(--border);padding:7px 16px;font-size:13.5px;font-weight:600;border-radius:99px;min-height:34px}
+.mbtn:hover{background:var(--soft);transform:none}
+tr.jr .acts{display:none}
+tr.jr.ao .acts{display:flex;width:100%;justify-content:flex-end;padding-top:10px;border-top:1px dashed var(--bd2)}
+tr.jr.ao .mbtn{color:var(--text);border-color:var(--bd2)}
+.acts .b-del{margin-left:14px}
+}
+
+/* ===== v26: ปุ่มจัดการพับเสมอทุกขนาดจอ ===== */
+.mbtn{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--muted);border:1px solid var(--border);padding:7px 16px;font-size:13.5px;font-weight:600;border-radius:99px;min-height:34px}
+.mbtn:hover{background:var(--soft);transform:none}
+tr.jr .acts{display:none}
+tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 </style>
 </head>
 <body data-tab="dash">
@@ -683,7 +701,7 @@ function table(jobs){
         +'<td><div class="dt" title="กดเพื่อดูทั้งหมด / ย่อ">'+esc(j.details).replace(/\n/g,'<br>')+'</div></td>'
         +'<td style="white-space:nowrap">'+money(r.c)+' บาท'+(multi?'<div class="sub">แบ่งจาก '+money(cost(j))+' ÷ '+r.n+' คน</div>':'')+'</td>'
         +'<td><span class="badge '+(ok?'s-ok':'s-wait')+'" title="'+esc(j.status)+'">'+(ok?'✅ เสร็จสิ้น':'⏳ กำลังทำ / รออะไหล่')+'</span>'+stale(j)+'</td>'
-        +'<td><div class="acts">'
+        +'<td><button class="mbtn" type="button" aria-label="แสดงปุ่มจัดการงานนี้">⋯ จัดการ</button><div class="acts">'
         +'<button class="ib b-line" data-act="line" data-id="'+j.id+'" type="button" title="ส่งเข้า LINE" aria-label="ส่งเข้า LINE">💬</button>'
         +'<button class="ib '+(ok?'b-warn':'b-ok')+'" data-act="tog" data-ok="'+(ok?1:0)+'" data-id="'+j.id+'" type="button" title="'+(ok?'ย้อนสถานะ':'เสร็จแล้ว')+'" aria-label="'+(ok?'ย้อนสถานะ':'เสร็จแล้ว')+'"'+tip+'>'+(ok?'↩':'✔')+'</button>'
         +'<button class="ib b-warn" data-act="edit" data-id="'+j.id+'" type="button" title="แก้ไข" aria-label="แก้ไข">✏️</button>'
@@ -1133,5 +1151,9 @@ function sync(){Array.prototype.forEach.call(box.children,function(b){b.classLis
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sel.value=b.getAttribute('data-v');sel.dispatchEvent(new Event('change',{bubbles:true}));sync()});
 new MutationObserver(draw).observe(sel,{childList:true});document.addEventListener('click',function(){setTimeout(sync,0)});sel.addEventListener('change',sync);draw()}
 mk('jobStatus');mk('jobType')})();</script>
+<script>(function(){var tm;function closeAll(){clearTimeout(tm);Array.prototype.forEach.call(document.querySelectorAll('tr.jr.ao'),function(r){r.classList.remove('ao')});Array.prototype.forEach.call(document.querySelectorAll('.mbtn'),function(b){b.textContent='⋯ จัดการ'})}
+document.addEventListener('click',function(e){if(e.target.closest('#tabs button')){closeAll();return}var b=e.target.closest('.mbtn');
+if(b){var tr=b.closest('tr'),was=tr.classList.contains('ao');closeAll();if(!was){tr.classList.add('ao');b.textContent='✕ ปิด';tm=setTimeout(closeAll,8000)}return}
+if(document.querySelector('tr.jr.ao')&&!e.target.closest('tr.jr.ao .acts'))closeAll()})})();</script>
 </body>
 </html>
