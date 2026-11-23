@@ -406,6 +406,74 @@ tr.jr.ao .mbtn{color:var(--text);border-color:var(--bd2)}
 .mbtn:hover{background:var(--soft);transform:none}
 tr.jr .acts{display:none}
 tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* v28b: ประเภทงานขยับแรง */
+.ti{display:inline-block;font-style:normal;transform-origin:50% 60%;font-size:1.35em;line-height:1;vertical-align:-.12em}
+.tg,.tf,.seg button[data-v="ไฟฟ้า"],.seg button[data-v="แอร์"],.seg button[data-v="ประปา"],.seg button[data-v="โครงสร้าง/ก่อสร้าง"],.seg button[data-v="อื่นๆ"]{position:relative;overflow:hidden}
+.tg{display:inline-block;vertical-align:middle}
+.tg::after,.tf::after,.seg button[data-v="ไฟฟ้า"]::after,.seg button[data-v="แอร์"]::after,.seg button[data-v="ประปา"]::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;transform:skewX(-20deg);pointer-events:none;opacity:0}
+@keyframes tgRun{0%,40%{left:-60%;opacity:0}43%{opacity:1}75%{left:115%;opacity:1}78%,100%{left:115%;opacity:0}}
+/* ไฟฟ้า */
+.tg-el::after,.tf-el::after,.seg button[data-v="ไฟฟ้า"]::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),#fde047,#fff,transparent);animation:tgRun 1.6s ease-in infinite}
+.tg-el::before,.tf-el::before,.seg button[data-v="ไฟฟ้า"]::before{content:"";position:absolute;top:-10%;bottom:-10%;left:-30%;width:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 40'%3E%3Cpath d='M15 0 3 23h7L7 40 22 14h-8z' fill='%23fde047' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px #facc15) drop-shadow(0 0 10px #f59e0b);pointer-events:none;opacity:0;animation:elBolt 1.6s ease-in infinite}
+@keyframes elBolt{0%,40%{left:-30%;opacity:0}43%{opacity:1}75%{left:105%;opacity:1}78%,100%{left:105%;opacity:0}}
+.tg-el,.tf-el,.seg button[data-v="ไฟฟ้า"]{animation:elBadge 1.6s infinite}
+@keyframes elBadge{0%,40%,80%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0);transform:none}44%{box-shadow:0 0 16px 5px rgba(250,204,21,.95);transform:translateX(-2px)}48%{transform:translateX(2px) scale(1.04)}52%{box-shadow:0 0 6px 1px rgba(250,204,21,.5);transform:translateX(-1px)}58%{box-shadow:0 0 18px 6px rgba(250,204,21,.9);transform:translateX(2px) scale(1.05)}66%{transform:none;box-shadow:0 0 8px 2px rgba(250,204,21,.4)}}
+.tg-el .ti,.ti.tg-el,.seg button[data-v="ไฟฟ้า"] .ti{animation:elFlash 1.6s infinite}
+@keyframes elFlash{0%,38%,75%,100%{transform:none;filter:none}43%{transform:scale(1.9) rotate(-14deg);filter:drop-shadow(0 0 8px #fde047) brightness(1.6)}48%{transform:scale(.8) rotate(8deg)}54%{transform:scale(1.7) rotate(12deg);filter:drop-shadow(0 0 10px #fde047) brightness(1.7)}62%{transform:scale(1.2) rotate(-5deg)}70%{transform:scale(1.05)}}
+/* แอร์ */
+.tg-ac::after,.tf-ac::after,.seg button[data-v="แอร์"]::after{background:linear-gradient(100deg,transparent,rgba(207,250,254,.95),transparent);animation:tgRun 2.4s ease-in-out infinite}
+.tg-ac,.tf-ac,.seg button[data-v="แอร์"]{animation:acGlow 2.4s ease-in-out infinite}
+@keyframes acGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 16px 4px rgba(34,211,238,.8)}}
+.tg-ac .ti,.ti.tg-ac,.seg button[data-v="แอร์"] .ti{animation:acSpin 2.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes acSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(1.6)}100%{transform:rotate(360deg) scale(1)}}
+/* ประปา */
+.tg-wa::after,.tf-wa::after,.seg button[data-v="ประปา"]::after{background:linear-gradient(100deg,transparent,rgba(186,230,253,.95),transparent);animation:tgRun 1.8s ease-in-out infinite}
+.tg-wa,.tf-wa,.seg button[data-v="ประปา"]{animation:waGlow 1.3s ease-in-out infinite}
+@keyframes waGlow{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}45%{box-shadow:0 0 0 0 rgba(59,130,246,0)}70%{box-shadow:0 0 0 7px rgba(59,130,246,.45)}100%{box-shadow:0 0 0 12px rgba(59,130,246,0)}}
+.tg-wa .ti,.ti.tg-wa,.seg button[data-v="ประปา"] .ti{animation:waDrop 1.3s cubic-bezier(.3,0,.5,1) infinite}
+@keyframes waDrop{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9px) scale(.8,1.3)}55%{transform:translateY(2px) scale(1.4,.65)}75%{transform:translateY(-2px) scale(.92,1.1)}}
+/* โครงสร้าง */
+.tg-st,.tf-st,.seg button[data-v="โครงสร้าง/ก่อสร้าง"]{animation:stJolt 1.2s ease-in-out infinite}
+@keyframes stJolt{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,0);transform:none}28%{transform:none}32%{transform:translateY(2px);box-shadow:0 0 14px 4px rgba(167,139,250,.9)}38%{transform:translateY(-1px)}45%{transform:none;box-shadow:0 0 0 0 rgba(139,92,246,0)}}
+.tg-st .ti,.ti.tg-st,.seg button[data-v="โครงสร้าง/ก่อสร้าง"] .ti{animation:stHit 1.2s ease-in infinite;transform-origin:50% 95%}
+@keyframes stHit{0%{transform:rotate(0)}22%{transform:rotate(-55deg) scale(1.2)}32%{transform:rotate(25deg) scale(1.4)}40%{transform:rotate(-8deg) scale(1.1)}50%,100%{transform:rotate(0) scale(1)}}
+/* อื่นๆ */
+.tg-ot,.tf-ot,.seg button[data-v="อื่นๆ"]{animation:otGlow 1.8s ease-in-out infinite}
+@keyframes otGlow{0%,100%{box-shadow:0 0 0 0 rgba(148,163,184,0)}50%{box-shadow:0 0 12px 3px rgba(148,163,184,.7)}}
+.tg-ot .ti,.ti.tg-ot,.seg button[data-v="อื่นๆ"] .ti{animation:otWig 1.8s ease-in-out infinite}
+@keyframes otWig{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-40deg) scale(1.35)}40%{transform:rotate(40deg) scale(1.35)}60%{transform:rotate(-20deg) scale(1.15)}80%{transform:rotate(15deg)}}
+@media (prefers-reduced-motion:reduce){.ti,.tg,.tf,.tg::before,.tg::after,.tf::before,.tf::after,.seg button,.seg button::before,.seg button::after{animation:none!important}}
+/* v28c: 3D */
+.tg-el,.tf-el,.seg button[data-v="ไฟฟ้า"]{--c1:#fef08a;--c2:#f59e0b;--c3:#b45309;--g:#fde047}
+.tg-ac,.tf-ac,.seg button[data-v="แอร์"]{--c1:#a5f3fc;--c2:#06b6d4;--c3:#0e7490;--g:#67e8f9}
+.tg-wa,.tf-wa,.seg button[data-v="ประปา"]{--c1:#93c5fd;--c2:#3b82f6;--c3:#1d4ed8;--g:#60a5fa}
+.tg-st,.tf-st,.seg button[data-v="โครงสร้าง/ก่อสร้าง"]{--c1:#c4b5fd;--c2:#8b5cf6;--c3:#5b21b6;--g:#c4b5fd}
+.tg-ot,.tf-ot,.seg button[data-v="อื่นๆ"]{--c1:#cbd5e1;--c2:#64748b;--c3:#334155;--g:#cbd5e1}
+.ti{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.tg{background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.08) 48%,transparent 50%),linear-gradient(180deg,var(--c1),var(--c2) 60%,var(--c3))!important;color:#fff!important;border:0!important;padding:5px 12px!important;border-radius:12px!important;margin-bottom:5px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.55);backdrop-filter:none!important;box-shadow:0 3px 0 var(--c3),0 7px 10px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.85),inset 0 -2px 3px rgba(0,0,0,.25)!important}
+.tf{background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.05) 50%,rgba(0,0,0,.22))!important;box-shadow:0 3px 0 var(--c3),0 5px 8px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.7)!important;animation:none}
+.seg button[data-v="ไฟฟ้า"],.seg button[data-v="แอร์"],.seg button[data-v="ประปา"],.seg button[data-v="โครงสร้าง/ก่อสร้าง"],.seg button[data-v="อื่นๆ"]{background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.06) 46%,transparent 48%),linear-gradient(180deg,var(--c1),var(--c2) 62%,var(--c3))!important;color:#fff!important;border:0!important;border-radius:16px;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 5px 0 var(--c3),0 10px 14px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.7),inset 0 -3px 5px rgba(0,0,0,.22)!important;filter:saturate(.7) brightness(.95);animation:none;transition:transform .12s,box-shadow .12s,filter .2s}
+.seg button[data-v="ไฟฟ้า"].on,.seg button[data-v="แอร์"].on,.seg button[data-v="ประปา"].on,.seg button[data-v="โครงสร้าง/ก่อสร้าง"].on,.seg button[data-v="อื่นๆ"].on{transform:translateY(4px);filter:none;animation:segGlow 1.6s ease-in-out infinite;box-shadow:0 1px 0 var(--c3),0 3px 6px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.2)!important}
+.seg button[data-v="ไฟฟ้า"] .ti,.seg button[data-v="แอร์"] .ti,.seg button[data-v="ประปา"] .ti,.seg button[data-v="โครงสร้าง/ก่อสร้าง"] .ti,.seg button[data-v="อื่นๆ"] .ti{font-size:1.7em}
+@keyframes segGlow{0%,100%{filter:drop-shadow(0 0 3px var(--g))}50%{filter:drop-shadow(0 0 14px var(--g))}}
+/* ป้าย 3D ขยับ */
+.tg-el.tg{animation:d3el 1.6s infinite}.tg-ac.tg{animation:d3sway 3.2s ease-in-out infinite}.tg-wa.tg{animation:d3bob 1.3s ease-in-out infinite}.tg-st.tg{animation:d3press 1.2s ease-in infinite}.tg-ot.tg{animation:d3sway 2.4s ease-in-out infinite}
+@keyframes d3el{0%,38%,78%,100%{transform:perspective(260px) rotateY(0);filter:none}44%{transform:perspective(260px) rotateY(-18deg) rotateX(8deg);filter:drop-shadow(0 0 10px #fde047)}50%{transform:perspective(260px) rotateY(18deg) rotateX(-6deg);filter:drop-shadow(0 0 14px #facc15)}58%{transform:perspective(260px) rotateY(-10deg)}66%{transform:perspective(260px) rotateY(6deg);filter:drop-shadow(0 0 8px #fde047)}}
+@keyframes d3sway{0%,100%{transform:perspective(260px) rotateY(-14deg) rotateX(5deg)}50%{transform:perspective(260px) rotateY(14deg) rotateX(-5deg)}}
+@keyframes d3bob{0%,100%{transform:perspective(260px) translateY(0) rotateX(0)}50%{transform:perspective(260px) translateY(-3px) rotateX(12deg)}}
+@keyframes d3press{0%,26%,50%,100%{transform:perspective(260px) translateY(0);filter:none}32%{transform:perspective(260px) translateY(3px) rotateX(-14deg);filter:drop-shadow(0 0 8px #c4b5fd)}40%{transform:perspective(260px) translateY(-1px)}}
+/* ไอคอน 3D */
+.tg-el .ti,.ti.tg-el,.seg button[data-v="ไฟฟ้า"] .ti{animation:e3el 1.6s infinite}
+@keyframes e3el{0%,38%{transform:perspective(120px) rotateY(0) scale(1)}44%{transform:perspective(120px) rotateY(180deg) scale(1.9);filter:drop-shadow(0 0 10px #fde047) brightness(1.6)}52%{transform:perspective(120px) rotateY(360deg) scale(1.4)}60%{transform:perspective(120px) rotateY(360deg) scale(1.8);filter:drop-shadow(0 0 12px #fde047) brightness(1.7)}70%{transform:perspective(120px) rotateY(360deg) scale(1.1)}78%,100%{transform:perspective(120px) rotateY(360deg) scale(1)}}
+.tg-ac .ti,.ti.tg-ac,.seg button[data-v="แอร์"] .ti{animation:e3ac 2.8s ease-in-out infinite}
+@keyframes e3ac{0%{transform:perspective(120px) rotateY(0) scale(1.1)}50%{transform:perspective(120px) rotateY(180deg) rotate(40deg) scale(1.6)}100%{transform:perspective(120px) rotateY(360deg) rotate(0) scale(1.1)}}
+.tg-wa .ti,.ti.tg-wa,.seg button[data-v="ประปา"] .ti{animation:e3wa 1.3s cubic-bezier(.3,0,.5,1) infinite}
+@keyframes e3wa{0%{transform:perspective(120px) translateY(0) rotateY(0)}30%{transform:perspective(120px) translateY(-10px) rotateY(180deg) scale(.85,1.3)}55%{transform:perspective(120px) translateY(2px) rotateY(330deg) scale(1.4,.65)}75%{transform:perspective(120px) translateY(-2px) rotateY(360deg) scale(.95,1.1)}100%{transform:perspective(120px) translateY(0) rotateY(360deg)}}
+.tg-st .ti,.ti.tg-st,.seg button[data-v="โครงสร้าง/ก่อสร้าง"] .ti{animation:e3st 1.2s ease-in infinite;transform-origin:50% 95%}
+@keyframes e3st{0%{transform:perspective(120px) rotate(0)}22%{transform:perspective(120px) rotate(-55deg) rotateX(20deg) scale(1.3)}32%{transform:perspective(120px) rotate(25deg) rotateX(-25deg) scale(1.5)}40%{transform:perspective(120px) rotate(-8deg) scale(1.1)}50%,100%{transform:perspective(120px) rotate(0)}}
+.tg-ot .ti,.ti.tg-ot,.seg button[data-v="อื่นๆ"] .ti{animation:e3ot 2.4s ease-in-out infinite}
+@keyframes e3ot{0%,100%{transform:perspective(120px) rotateY(0) rotate(0)}25%{transform:perspective(120px) rotateY(60deg) rotate(-30deg) scale(1.4)}50%{transform:perspective(120px) rotateY(0) scale(1.1)}75%{transform:perspective(120px) rotateY(-60deg) rotate(30deg) scale(1.4)}}
 </style>
 </head>
 <body data-tab="dash">
@@ -873,7 +941,8 @@ setBg(getBg());
 /* ===== v14: ประเภทงาน + ช่างยอดเยี่ยม ===== */
 var TYPES=[{v:'ไฟฟ้า',e:'⚡',c:'#f59e0b'},{v:'แอร์',e:'❄️',c:'#06b6d4'},{v:'ประปา',e:'🚰',c:'#3b82f6'},{v:'โครงสร้าง/ก่อสร้าง',e:'🏗️',c:'#8b5cf6'},{v:'อื่นๆ',e:'🔧',c:'#64748b'}];
 function tInfo(v){return TYPES.filter(function(t){return t.v===v})[0]}
-function typeBadge(v){var t=tInfo(v);return t?'<span class="badge" style="background:'+t.c+'26;color:'+t.c+'">'+t.e+' '+esc(t.v)+'</span>':'<span style="color:var(--muted)">-</span>'}
+function tK(v){return {'ไฟฟ้า':'el','แอร์':'ac','ประปา':'wa','โครงสร้าง/ก่อสร้าง':'st'}[v]||'ot'}
+function typeBadge(v){var t=tInfo(v);return t?'<span class="badge tg tg-'+tK(t.v)+'" style="background:'+t.c+'26;color:'+t.c+'"><i class="ti">'+t.e+'</i> '+esc(t.v)+'</span>':'<span style="color:var(--muted)">-</span>'}
 function initTypes(){
   var o=TYPES.map(function(t){return '<option value="'+esc(t.v)+'">'+t.e+' '+esc(t.v)+'</option>'}).join('');
   $('jobType').innerHTML='<option value="">— ไม่ระบุ —</option>'+o;$('fType').innerHTML='<option value="">ทุกประเภท</option>'+o;
@@ -890,7 +959,7 @@ function rank(jobs){
   var c={},r={},n0=0,mx=1;
   L.forEach(function(j){var k=tInfo(j.type)?j.type:'';c[k]=(c[k]||0)+1;r[k]=(r[k]||0)+cost(j);if(c[k]>mx)mx=c[k]});
   var keys=TYPES.map(function(t){return t.v}).concat(['']).filter(function(k){return c[k]});
-  tc.innerHTML=keys.map(function(k){var t=tInfo(k);return '<div class="row"><span class="nm" style="width:130px">'+(t?t.e+' '+esc(t.v):'❔ ไม่ระบุ')+'</span><div class="tr"><div class="fl" style="width:'+(c[k]/mx*100)+'%;background:'+(t?t.c:'#94a3b8')+'"></div></div><span class="v" style="width:110px">'+c[k]+' งาน · '+money(r[k])+'</span></div>'}).join('');
+  tc.innerHTML=keys.map(function(k){var t=tInfo(k);return '<div class="row"><span class="nm" style="width:130px">'+(t?'<i class="ti tg-'+tK(t.v)+'">'+t.e+'</i> '+esc(t.v):'❔ ไม่ระบุ')+'</span><div class="tr"><div class="fl'+(t?' tf tf-'+tK(t.v):'')+'" style="width:'+(c[k]/mx*100)+'%;background:'+(t?t.c:'#94a3b8')+'"></div></div><span class="v" style="width:110px">'+c[k]+' งาน · '+money(r[k])+'</span></div>'}).join('');
 }
 initTypes();
 
@@ -1146,7 +1215,7 @@ initSync();
 </script>
 <script>document.addEventListener("click",function(e){var m=document.getElementById("menu");if(m&&m.open&&!m.contains(e.target))m.open=false;else if(m&&m.open&&e.target.closest(".mp button")&&e.target.id!=="themeBtn")setTimeout(function(){m.open=false},0)});</script>
 <script>(function(){function mk(id){var sel=document.getElementById(id);if(!sel)return;sel.classList.add('hs');var box=document.createElement('div');box.className='seg';sel.parentNode.appendChild(box);
-function draw(){var o=sel.options;box.className='seg'+(o.length>2?' many':'');box.innerHTML='';for(var i=0;i<o.length;i++){var b=document.createElement('button');b.type='button';b.textContent=o[i].text;b.setAttribute('data-v',o[i].value);box.appendChild(b)}sync()}
+function draw(){var o=sel.options;box.className='seg'+(o.length>2?' many':'');box.innerHTML='';for(var i=0;i<o.length;i++){var b=document.createElement('button');b.type='button';var tx=o[i].text,sp=tx.indexOf(' ');if(o[i].value&&sp>0){var ic=document.createElement('i');ic.className='ti';ic.textContent=tx.slice(0,sp);b.appendChild(ic);b.appendChild(document.createTextNode(tx.slice(sp)))}else b.textContent=tx;b.setAttribute('data-v',o[i].value);box.appendChild(b)}sync()}
 function sync(){Array.prototype.forEach.call(box.children,function(b){b.classList.toggle('on',b.getAttribute('data-v')===sel.value)})}
 box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sel.value=b.getAttribute('data-v');sel.dispatchEvent(new Event('change',{bubbles:true}));sync()});
 new MutationObserver(draw).observe(sel,{childList:true});document.addEventListener('click',function(){setTimeout(sync,0)});sel.addEventListener('change',sync);draw()}
