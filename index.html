@@ -545,7 +545,9 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
     <tbody id="tbody"></tbody>
   </table></div>
   <div class="tools">
-    <button class="b-exp" id="btnCsv" type="button">📤 ส่งออก Excel/CSV</button>
+    <button class="b-exp" id="btnCsv" type="button">📤 ส่งออก Excel (รวมช่าง 1 งาน = 1 แถว)</button>
+    <button class="b-gray" id="btnCsvSplit" type="button">📤 ส่งออก Excel แยกรายช่าง</button>
+    <button class="b-gray" id="btnCsvPlain" type="button">📄 ส่งออก CSV (ไม่มีสี)</button>
     <button class="b-gray" id="btnBackup" type="button">💾 สำรองข้อมูล (JSON)</button>
     <button class="b-gray" id="btnRestore" type="button">📥 นำเข้าข้อมูลสำรอง</button>
     <button class="b-line" id="btnSumCopy" type="button">📋 คัดลอกสรุปรายเดือน</button><button class="b-line" id="btnSumLine" type="button">💬 ส่งสรุปเข้า LINE</button><button class="b-exp" id="btnPrint" type="button">🖨️ พิมพ์รายงานรายเดือน</button>
@@ -810,12 +812,88 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 }
 function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}
-function csv(){
+function csvMerged(jobs){
+  var map={},order=[];
+  jobs.forEach(function(j){
+    var k=[j.date,j.customer,j.details,j.start,j.end,j.type,j.status].map(function(v){return String(v||'').trim()}).join('\u0001');
+    var g=map[k];if(!g){g=map[k]={j:j,w:[],c:0};order.push(g)}
+    wl(j).forEach(function(n){if(n!=='ไม่ระบุ'&&g.w.indexOf(n)<0)g.w.push(n)});
+    g.c+=cost(j);
+  });
+  return order.map(function(g){return {j:g.j,w:g.w.length?g.w.join(', '):'ไม่ระบุ',n:g.w.length||1,c:Math.round(g.c*100)/100}});
+}
+var CRCT=null;
+function crc32(b){if(!CRCT){CRCT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  function u16(v){return [v&255,(v>>>8)&255]}function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),d=enc.encode(f.data),crc=crc32(d);
+    var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(d.length),u32(d.length),u16(nm.length),u16(0));
+    parts.push(new Uint8Array(lh),nm,d);
+    cd.push({nm:nm,crc:crc,len:d.length,off:off});off+=lh.length+nm.length+d.length;
+  });
+  var cdStart=off,cdBytes=[];
+  cd.forEach(function(e){
+    var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(e.crc),u32(e.len),u32(e.len),u16(e.nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(e.off));
+    parts.push(new Uint8Array(h),e.nm);off+=h.length+e.nm.length;
+  });
+  parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(cd.length),u16(cd.length),u32(off-cdStart),u32(cdStart),u16(0))));
+  return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xe(v){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function colL(i){return String.fromCharCode(65+i)}
+function dispLen(t){var n=0;String(t||'').split('\n').forEach(function(line){var l=0;for(var i=0;i<line.length;i++){var c=line.charCodeAt(i);if(c===0x0E31||(c>=0x0E34&&c<=0x0E3A)||(c>=0x0E47&&c<=0x0E4E))continue;l+=(c>=0x0E00&&c<=0x0E7F)?1.15:(c>255?2:1)}if(l>n)n=l});return n}
+function buildXlsx(head,rows,hStyle,cStyle,maxW,wrapCols){
+  var W=head.map(function(h,i){var m=dispLen(h)+2;rows.forEach(function(r){var l=dispLen(r[i])+2;if(l>m)m=l});m=Math.min(m,maxW[i]||60);return Math.max(m,8)});
+  var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+  W.forEach(function(w,i){x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w.toFixed(1)+'" customWidth="1"/>'});
+  x+='</cols><sheetData><row r="1" ht="24" customHeight="1">';
+  head.forEach(function(h,i){x+='<c r="'+colL(i)+'1" s="'+hStyle[i]+'" t="inlineStr"><is><t>'+xe(h)+'</t></is></c>'});
+  x+='</row>';
+  rows.forEach(function(r,ri){x+='<row r="'+(ri+2)+'">';
+    r.forEach(function(v,i){var ref=colL(i)+(ri+2),st=cStyle[i];
+      if(typeof v==='number')x+='<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>';
+      else x+='<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});
+    x+='</row>'});
+  x+='</sheetData><autoFilter ref="A1:'+colL(head.length-1)+(rows.length+1)+'"/></worksheet>';
+  var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Tahoma"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF92D050"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">'
+  +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+  +'<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+  +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  return zipStore([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="รายงานงานช่าง" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',data:styles},
+    {name:'xl/worksheets/sheet1.xml',data:x}
+  ]);
+}
+function csv(mode,fmt){
   var jobs=getJobs();if(!jobs.length){toast('ไม่มีข้อมูลสำหรับส่งออก');return}
-  var out='\uFEFFวันที่,เวลาเริ่ม,เวลาเสร็จ,ช่างผู้ดูแล,ลูกค้า/สถานที่,รายละเอียดงาน,ค่าบริการ,สถานะ,ประเภทงาน,จำนวนช่างในงาน\r\n';
-  wrows(jobs.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')})).forEach(function(r){var j=r.j;
-    out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(j.details),r.c,q(j.status),q(j.type),r.n].join(',')+'\r\n'});
-  download('รายงานแผนกช่าง_'+today()+'.csv',out,'text/csv;charset=utf-8;');
+  var sorted=jobs.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')});
+  var split=mode==='split';
+  var rows=split?wrows(sorted):csvMerged(sorted);
+  var head=['วันที่','เวลาเริ่ม','เวลาเสร็จ',split?'ช่างผู้ดูแล':'ช่างผู้ดูแล (รวมทุกคน)','ลูกค้า/สถานที่','รายละเอียดงาน',split?'ค่าบริการ (แบ่งต่อคน)':'ค่าบริการ','สถานะ','ประเภทงาน','จำนวนช่างในงาน'];
+  var nm=(split?'รายงานแยกรายช่าง_':'รายงานแผนกช่าง_')+today();
+  if(fmt==='csv'){
+    var out='\uFEFF'+head.join(',')+'\r\n';
+    rows.forEach(function(r){var j=r.j;out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(j.details),r.c,q(j.status),q(j.type),r.n].join(',')+'\r\n'});
+    download(nm+'.csv',out,'text/csv;charset=utf-8;');toast('ส่งออก CSV แล้ว ('+rows.length+' แถว)');return;
+  }
+  var data=rows.map(function(r){var j=r.j;return [String(j.date||''),String(j.start||''),String(j.end||''),r.w,String(j.customer||''),String(j.details||''),r.c,String(j.status||''),String(j.type||''),r.n]});
+  var blob=buildXlsx(head,data,[1,7,8,1,1,1,1,1,1,1],[0,2,3,4,4,4,5,0,0,6],[14,12,12,36,34,60,16,28,14,16]);
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.xlsx';a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+  toast('ส่งออก Excel แล้ว ('+rows.length+' แถว)');
 }
 function backup(){
   var jobs=getJobs();if(!jobs.length){toast('ไม่มีข้อมูลสำหรับสำรอง');return}
@@ -1076,7 +1154,9 @@ $('workerName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.pre
 $('workerName').addEventListener('change',wkAdd);
 $('wChips').addEventListener('click',function(e){var b=e.target.closest('button[data-wdel]');if(!b)return;WK.splice(Number(b.getAttribute('data-wdel')),1);wkDraw()});
 $('saveBtn').addEventListener('click',save);
-$('btnCsv').addEventListener('click',csv);
+$('btnCsv').addEventListener('click',function(){csv('merged')});
+$('btnCsvSplit').addEventListener('click',function(){csv('split')});
+$('btnCsvPlain').addEventListener('click',function(){csv('merged','csv')});
 $('btnBackup').addEventListener('click',backup);
 $('btnRestore').addEventListener('click',function(){$('fileIn').click()});
 $('fileIn').addEventListener('change',function(){restore(this.files&&this.files[0])});
