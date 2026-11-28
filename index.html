@@ -546,7 +546,6 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
   </table></div>
   <div class="tools">
     <button class="b-exp" id="btnCsv" type="button">📤 ส่งออก Excel (รวมช่าง 1 งาน = 1 แถว)</button>
-    <button class="b-gray" id="btnCsvSplit" type="button">📤 ส่งออก Excel แยกรายช่าง</button>
     <button class="b-gray" id="btnCsvPlain" type="button">📄 ส่งออก CSV (ไม่มีสี)</button>
     <button class="b-gray" id="btnBackup" type="button">💾 สำรองข้อมูล (JSON)</button>
     <button class="b-gray" id="btnRestore" type="button">📥 นำเข้าข้อมูลสำรอง</button>
@@ -1155,7 +1154,6 @@ $('workerName').addEventListener('change',wkAdd);
 $('wChips').addEventListener('click',function(e){var b=e.target.closest('button[data-wdel]');if(!b)return;WK.splice(Number(b.getAttribute('data-wdel')),1);wkDraw()});
 $('saveBtn').addEventListener('click',save);
 $('btnCsv').addEventListener('click',function(){csv('merged')});
-$('btnCsvSplit').addEventListener('click',function(){csv('split')});
 $('btnCsvPlain').addEventListener('click',function(){csv('merged','csv')});
 $('btnBackup').addEventListener('click',backup);
 $('btnRestore').addEventListener('click',function(){$('fileIn').click()});
