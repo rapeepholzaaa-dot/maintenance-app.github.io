@@ -481,7 +481,7 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 <div class="wrap">
 <header>
   <div><h1>🛠️ Process and System Design Engineering Innovation ·บันทึกงานช่าง</h1><p>บันทึกงาน สรุปรายเดือน กราฟ และส่งรายงานเข้า LINE</p></div>
-  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button" style="display:none">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงแจ้งเตือน: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
+  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button" style="display:none">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงแจ้งเตือน: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><button id="placeBtn" type="button">🏢 จัดระเบียบชื่อสถานที่</button><button id="placeAdminBtn" type="button">🛠️ จัดการสถานที่ที่เพิ่มเอง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
 </header>
 
 <nav class="tabs" id="tabs"><button type="button" data-go="list"><i>📋</i><span>รายการ</span></button><button type="button" data-go="add"><i>➕</i><span>เพิ่มงาน</span></button><button type="button" data-go="dash" class="on"><i>📊</i><span>แดชบอร์ด</span></button></nav>
@@ -502,7 +502,9 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
       <div class="fg"><label for="workerName">ชื่อช่างผู้ดำเนินการ <span class="sub">(งานเดียวมีได้หลายคน)</span></label><div class="chips" id="wChips"></div><div class="wrow"><input type="text" id="workerName" list="workerList" placeholder="พิมพ์ชื่อช่าง แล้วกด Enter เพื่อเพิ่มคนถัดไป"><button class="b-sm b-gray" id="wAdd" type="button">➕ เพิ่มช่าง</button></div><datalist id="workerList"></datalist></div>
     </div>
     <div class="grid">
-      <div class="fg"><label for="customerName">ชื่อลูกค้า / สถานที่</label><input type="text" id="customerName" list="customerList" placeholder="ชื่อลูกค้า หรือ สถานที่เข้าซ่อม"></div>
+      <div class="fg"><label for="customerName" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">ชื่อลูกค้า / สถานที่</label><div id="placeRecent" class="plc-recent" style="display:none"></div><input type="search" id="placeSearch" autocomplete="off" placeholder="🔍 พิมพ์ค้นหาสถานที่ เช่น ทองหล่อ / BTB / Roast"><select id="customerName"></select><small id="placeCount" style="color:var(--muted)"></small>
+        <div class="plc-tools"><button class="b-sm b-gray" id="placeAddBtn" type="button">➕ เพิ่มสถานที่ใหม่ (ไม่มีในรายการ)</button></div>
+        <div class="plc-add" id="placeAddRow" style="display:none"><input type="text" id="placeNew" maxlength="60" placeholder="พิมพ์ชื่อสถานที่ใหม่ที่ไม่มีในรายการ"><button class="b-sm b-ok" id="placeAddOk" type="button">ยืนยันเพิ่ม</button></div></div>
       <div class="fg"><label for="jobCost">ค่าอะไหล่ / ค่าบริการ (บาท)</label><input type="number" id="jobCost" placeholder="0" min="0" step="any"></div>
     </div>
     <div class="grid">
@@ -530,13 +532,17 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 
 <div data-tab="dash" class="card"><h2>🧠 ภาพรวมเชิงลึก</h2><datalist id="customerList"></datalist><div id="insights"></div><small style="color:var(--muted)">ชั่วโมงนับเฉพาะงานที่ใส่เวลาเริ่ม-เสร็จ · ตามเดือนที่เลือกในตัวกรอง (ถ้าไม่เลือก = ทุกเดือน)</small></div>
 
+<div data-tab="dash" class="card"><h2>🏢 สรุปตามสถานที่ / แบรนด์</h2><div id="placeDash"></div><small style="color:var(--muted)">ตามเดือนที่เลือกในตัวกรอง (ถ้าไม่เลือก = ทุกเดือน) · กดที่แบรนด์เพื่อดูรายสาขา</small></div>
+
 <div data-tab="list" class="card">
   <h2>📋 รายการบันทึกงานทั้งหมด</h2>
+  <div id="placeAlert2"></div>
   <div class="filters">
     <input type="search" id="fSearch" placeholder="🔍 ค้นหา ช่าง / ลูกค้า / รายละเอียด / วันที่ (เช่น 18/11/2026)">
     <select id="fMonth"></select>
     <select id="fWorker"></select>
     <select id="fType"></select>
+    <select id="fPlace"></select>
     <select id="fStatus"><option value="">ทุกสถานะ</option><option value="ดำเนินการเสร็จสิ้น">เสร็จสิ้น</option><option value="กำลังดำเนินการ / รออะไหล่">กำลังดำเนินการ</option><option value="__stale">⚠️ ค้างเกิน 3 วัน</option></select>
   </div>
   <div class="tbar"><button class="b-sm b-gray" id="btnOpenAll" type="button">📂 ขยายทั้งหมด</button><button class="b-sm b-gray" id="btnCloseAll" type="button">📁 ย่อทั้งหมด</button><span class="cnt" id="tblInfo"></span></div>
@@ -555,6 +561,21 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 </div>
 </div>
 <div id="cfgBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:460px;width:100%;margin:0"><h2>☁️ ตั้งค่าซิงก์ข้อมูลกลาง</h2><div class="fg"><label for="cfgUrl">ลิงก์ Web App (Apps Script)</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="fg"><label for="cfgPass">รหัสผ่านแผนก</label><input type="password" id="cfgPass" autocomplete="off"></div><button class="b-main" id="cfgSave" type="button">💾 บันทึกและซิงก์</button><button class="b-gray" id="cfgCancel" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
+<div id="placeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:31;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto"><div class="card" style="max-width:640px;width:100%;margin:auto"><h2>🏢 จัดระเบียบชื่อสถานที่ให้ตรงลิสต์</h2><div id="placeSum" style="margin-bottom:8px"></div><div id="placeRows"></div><button class="b-main" id="placeApply" type="button">✅ ยืนยันอัปเดตตามที่เลือก</button><button class="b-gray" id="placeClose" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
+<style>
+.plc-tools{margin-top:6px}.plc-add{display:flex;gap:6px;margin-top:6px;align-items:center}.plc-add input{flex:1;min-width:0;font-size:16px}
+#placeBox .pr{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;margin:8px 0}
+#placeBox .pr b{word-break:break-word}#placeBox .pr select{width:100%;margin-top:6px;font-size:15px}
+#placeBox .tg2{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;margin-left:6px;font-weight:600}
+#placeBox .tg-ok{background:#10b98126;color:#059669}#placeBox .tg-md{background:#f59e0b26;color:#d97706}#placeBox .tg-no{background:#ef444426;color:#dc2626}
+</style>
+<div id="placeAdm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:32;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto"><div class="card" style="max-width:640px;width:100%;margin:auto"><h2>🛠️ จัดการสถานที่ที่เพิ่มเอง (ผู้ดูแล)</h2><div id="admSum" style="margin-bottom:8px;color:var(--muted)"></div><div id="admRows"></div><button class="b-gray" id="admClose" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
+<style>
+.plc-recent{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#placeSearch{margin-bottom:6px;font-size:16px}
+#placeAdm .pr{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;margin:8px 0}#placeAdm .pr select{width:100%;margin:6px 0;font-size:15px}#placeAdm .ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bd{border-bottom:1px solid rgba(128,128,128,.25);padding:2px 0}.bd summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;list-style:none}.bd summary::-webkit-details-marker{display:none}
+.bd summary .tr{flex:1;min-width:40px}.bdl{padding:2px 0 8px 14px;font-size:13px}.bdl div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.bdt{font-size:12px;color:var(--muted)}
+</style>
 <div id="openBox" style="display:none"><div class="osheet"><div class="ohead"><h2>⏳ งานค้างทั้งหมด <span id="openCnt"></span></h2><button type="button" id="openClose" class="b-gray" aria-label="ปิด">✕</button></div><div id="openList"></div></div></div>
 <div id="toast"></div><div id="undo"><span>🗑️ ลบรายการแล้ว</span><button id="undoBtn" type="button">↩ เลิกลบ</button></div><canvas id="fx"></canvas>
 <div id="bot" style="display:none">
@@ -595,9 +616,10 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function getAll(){try{var r=localStorage.getItem(KEY);var a=r?JSON.parse(r):[];return Array.isArray(a)?a:[]}catch(e){return memAll||[]}}
 function putAll(a){memAll=a;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){toast('บันทึกถาวรไม่ได้ ข้อมูลอยู่ชั่วคราว')}}
-function getJobs(){return getAll().filter(function(j){return !j.deleted})}
+function isPlaceRec(j){return !!j&&j.worker==='__PLACE__'}
+function getJobs(){return getAll().filter(function(j){return !j.deleted&&!isPlaceRec(j)})}
 function sig(j){return [j.date,j.worker,j.customer,j.cost,j.status,j.details,j.start,j.end,j.type].join('\u0001')}
-function setJobs(a){var all=getAll(),map={},keep={},now=Date.now(),p=getPend(),res=[];all.forEach(function(j){map[j.id]=j});a.forEach(function(j){keep[j.id]=1;var e=map[j.id];if(!e||e.deleted||sig(e)!==sig(j)){j.updated=Math.max(now,((e&&e.updated)||0)+1);delete j.deleted;p[j.id]=1}else{j.updated=e.updated}res.push(j)});all.forEach(function(e){if(!keep[e.id]){if(!e.deleted){e.deleted=true;e.updated=Math.max(now,(e.updated||0)+1);p[e.id]=1}res.push(e)}});putAll(res);setPend(p);schedSync()}
+function setJobs(a){var all=getAll(),map={},keep={},now=Date.now(),p=getPend(),res=[];all.forEach(function(j){map[j.id]=j});a.forEach(function(j){keep[j.id]=1;var e=map[j.id];if(!e||e.deleted||sig(e)!==sig(j)){j.updated=Math.max(now,((e&&e.updated)||0)+1);delete j.deleted;p[j.id]=1}else{j.updated=e.updated}res.push(j)});all.forEach(function(e){if(!keep[e.id]){if(isPlaceRec(e)){res.push(e);return}if(!e.deleted){e.deleted=true;e.updated=Math.max(now,(e.updated||0)+1);p[e.id]=1}res.push(e)}});putAll(res);setPend(p);schedSync()}
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(function(){t.className=''},2400);if(typeof botReact==='function')botReact(m)}
 function mKey(j){return (j.date||'').slice(0,7)}
 function mLabel(k){var p=k.split('-');var m=parseInt(p[1],10),y=parseInt(p[0],10);return (TH[m-1]||k)+' '+(y+543)}
@@ -617,6 +639,7 @@ function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+
 function save(){
   var date=$('jobDate').value,w=wkGet(),c=$('customerName').value.trim(),d=$('jobDetails').value.trim();
   if(!date||!w||!c||!d){toast('⚠️ กรุณากรอกข้อมูลให้ครบ');return}
+  var pc=placeCanon(c);if(!pc){toast('⚠️ สถานที่ต้องเลือกจากรายการเท่านั้น (ถ้าไม่มี กด "เพิ่มสถานที่ใหม่" ก่อน)');return}c=pc;
   var ts=$('timeStart').value,te=$('timeEnd').value;
   
   var jobs=getJobs();
@@ -626,7 +649,7 @@ function save(){
   editId=null;editUI();
   if(ed==null&&WK.length===1)setMy(w);
   DOPEN[date]=true;setJobs(jobs);
-  ['workerName','customerName','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});
+  ['workerName','customerName','placeSearch','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});
   $('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();
   wkSet(myName());
   render();toast(msg);
@@ -716,8 +739,9 @@ function charts(jobs,months,workers,done){
 }
 
 function filtered(jobs){
-  var q=$('fSearch').value.trim().toLowerCase(),m=$('fMonth').value,w=$('fWorker').value,s=$('fStatus').value,t=$('fType').value;
+  var q=$('fSearch').value.trim().toLowerCase(),m=$('fMonth').value,w=$('fWorker').value,s=$('fStatus').value,t=$('fType').value,pf=$('fPlace')?$('fPlace').value:'';
   return jobs.filter(function(j){
+    if(pf){if(pf.indexOf('brand:')===0){if(brandOf(j.customer)!==pf.slice(6))return false}else if(j.customer!==pf)return false}
     if(m&&mKey(j)!==m)return false;if(w&&wl(j).indexOf(w)<0)return false;if(t&&j.type!==t)return false;if(s==='__stale'){if(j.status===DONE||!j.date||dAgo(j.date)<=SD())return false}else if(s&&j.status!==s)return false;
     if(q){var dq=q.replace(/[-.]/g,'/'),hit=(j.worker+' '+j.customer+' '+j.details).toLowerCase().indexOf(q)>=0||dateTok(j.date).indexOf(dq)>=0;if(!hit)return false}return true});
 }
@@ -843,7 +867,7 @@ function zipStore(files){
 function xe(v){return String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function colL(i){return String.fromCharCode(65+i)}
 function dispLen(t){var n=0;String(t||'').split('\n').forEach(function(line){var l=0;for(var i=0;i<line.length;i++){var c=line.charCodeAt(i);if(c===0x0E31||(c>=0x0E34&&c<=0x0E3A)||(c>=0x0E47&&c<=0x0E4E))continue;l+=(c>=0x0E00&&c<=0x0E7F)?1.15:(c>255?2:1)}if(l>n)n=l});return n}
-function buildXlsx(head,rows,hStyle,cStyle,maxW,wrapCols){
+function sheetX(head,rows,hStyle,cStyle,maxW){
   var W=head.map(function(h,i){var m=dispLen(h)+2;rows.forEach(function(r){var l=dispLen(r[i])+2;if(l>m)m=l});m=Math.min(m,maxW[i]||60);return Math.max(m,8)});
   var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
   W.forEach(function(w,i){x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w.toFixed(1)+'" customWidth="1"/>'});
@@ -856,6 +880,9 @@ function buildXlsx(head,rows,hStyle,cStyle,maxW,wrapCols){
       else x+='<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'});
     x+='</row>'});
   x+='</sheetData><autoFilter ref="A1:'+colL(head.length-1)+(rows.length+1)+'"/></worksheet>';
+  return x}
+function buildXlsx(head,rows,hStyle,cStyle,maxW,wrapCols,s2){
+  var x=sheetX(head,rows,hStyle,cStyle,maxW),x2=s2?sheetX(s2.head,s2.rows,s2.hStyle,s2.cStyle,s2.maxW):'';
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Tahoma"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Tahoma"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF92D050"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF9CA3AF"/></left><right style="thin"><color rgb="FF9CA3AF"/></right><top style="thin"><color rgb="FF9CA3AF"/></top><bottom style="thin"><color rgb="FF9CA3AF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">'
   +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
   +'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
@@ -868,28 +895,28 @@ function buildXlsx(head,rows,hStyle,cStyle,maxW,wrapCols){
   +'<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
   +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   return zipStore([
-    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+(x2?'<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>':'')+'</Types>'},
     {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="รายงานงานช่าง" sheetId="1" r:id="rId1"/></sheets></workbook>'},
-    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="รายงานงานช่าง" sheetId="1" r:id="rId1"/>'+(x2?'<sheet name="'+xe(s2.name)+'" sheetId="2" r:id="rId3"/>':'')+'</sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+(x2?'<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>':'')+'</Relationships>'},
     {name:'xl/styles.xml',data:styles},
     {name:'xl/worksheets/sheet1.xml',data:x}
-  ]);
+  ].concat(x2?[{name:'xl/worksheets/sheet2.xml',data:x2}]:[]));
 }
 function csv(mode,fmt){
-  var jobs=getJobs();if(!jobs.length){toast('ไม่มีข้อมูลสำหรับส่งออก');return}
+  var jobs=getJobs().map(function(j){var c={};for(var k in j)c[k]=j[k];c.customer=placeFix(j.customer);return c});if(!jobs.length){toast('ไม่มีข้อมูลสำหรับส่งออก');return}
   var sorted=jobs.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')});
   var split=mode==='split';
   var rows=split?wrows(sorted):csvMerged(sorted);
-  var head=['วันที่','เวลาเริ่ม','เวลาเสร็จ',split?'ช่างผู้ดูแล':'ช่างผู้ดูแล (รวมทุกคน)','ลูกค้า/สถานที่','รายละเอียดงาน',split?'ค่าบริการ (แบ่งต่อคน)':'ค่าบริการ','สถานะ','ประเภทงาน','จำนวนช่างในงาน'];
+  var head=['วันที่','เวลาเริ่ม','เวลาเสร็จ',split?'ช่างผู้ดูแล':'ช่างผู้ดูแล (รวมทุกคน)','ลูกค้า/สถานที่','แบรนด์/กลุ่ม','รายละเอียดงาน',split?'ค่าบริการ (แบ่งต่อคน)':'ค่าบริการ','สถานะ','ประเภทงาน','จำนวนช่างในงาน'];
   var nm=(split?'รายงานแยกรายช่าง_':'รายงานแผนกช่าง_')+today();
   if(fmt==='csv'){
     var out='\uFEFF'+head.join(',')+'\r\n';
-    rows.forEach(function(r){var j=r.j;out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(j.details),r.c,q(j.status),q(j.type),r.n].join(',')+'\r\n'});
+    rows.forEach(function(r){var j=r.j;out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(brandOf(j.customer)),q(j.details),r.c,q(j.status),q(j.type),r.n].join(',')+'\r\n'});
     download(nm+'.csv',out,'text/csv;charset=utf-8;');toast('ส่งออก CSV แล้ว ('+rows.length+' แถว)');return;
   }
-  var data=rows.map(function(r){var j=r.j;return [String(j.date||''),String(j.start||''),String(j.end||''),r.w,String(j.customer||''),String(j.details||''),r.c,String(j.status||''),String(j.type||''),r.n]});
-  var blob=buildXlsx(head,data,[1,7,8,1,1,1,1,1,1,1],[0,2,3,4,4,4,5,0,0,6],[14,12,12,36,34,60,16,28,14,16]);
+  var data=rows.map(function(r){var j=r.j;return [String(j.date||''),String(j.start||''),String(j.end||''),r.w,String(j.customer||''),brandOf(j.customer),String(j.details||''),r.c,String(j.status||''),String(j.type||''),r.n]});
+  var blob=buildXlsx(head,data,[1,7,8,1,1,1,1,1,1,1,1],[0,2,3,4,4,0,4,5,0,0,6],[14,12,12,36,34,18,60,16,28,14,16],null,placeSheet(jobs));
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.xlsx';a.style.display='none';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
   toast('ส่งออก Excel แล้ว ('+rows.length+' แถว)');
@@ -952,7 +979,7 @@ document.addEventListener('click',function(e){
 });
 
 
-function clearForm(){['workerName','customerName','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});$('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();wkSet(myName())}
+function clearForm(){['workerName','customerName','placeSearch','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});$('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();wkSet(myName());placeInit()}
 
 
 /* ===== v9: แก้ไขรายการ ===== */
@@ -960,7 +987,7 @@ var editId=null;
 function editUI(){var on=editId!=null;$('saveBtn').textContent=on?'💾 บันทึกการแก้ไข':'💾 บันทึกข้อมูลลงระบบ';$('cancelEdit').style.display=on?'block':'none'}
 function startEdit(j){setTab('add');
   editId=j.id;
-  $('jobDate').value=j.date||today();wkSet(j.worker||'');$('customerName').value=j.customer||'';
+  $('jobDate').value=j.date||today();wkSet(j.worker||'');placeSetEdit(j.customer||'');
   $('jobCost').value=j.cost||'';$('jobStatus').value=j.status;$('jobDetails').value=j.details||'';
   $('timeStart').value=j.start||'';$('timeEnd').value=j.end||'';$('jobType').value=j.type||'';
   editUI();try{$('jobForm').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
@@ -998,7 +1025,7 @@ function printReport(){
   if(!m){var ks=jobs.map(mKey).filter(Boolean).sort();m=ks[ks.length-1]||''}
   var L=jobs.filter(function(j){return m&&mKey(j)===m}).sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))});
   if(!L.length){toast('ไม่มีข้อมูลเดือนนี้');return}
-  var sum=L.reduce(function(a,j){return a+cost(j)},0),rows=wrows(L).map(function(r){var j=r.j;return '<tr><td>'+esc(j.date)+'</td><td>'+esc(tTxt(j))+'</td><td>'+esc(r.w)+'</td><td>'+esc(j.customer)+'</td><td>'+esc(j.type||'-')+'</td><td>'+esc(j.details)+'</td><td style="text-align:right">'+money(r.c)+'</td><td>'+esc(j.status)+'</td></tr>'}).join('');
+  var sum=L.reduce(function(a,j){return a+cost(j)},0),rows=wrows(L).map(function(r){var j=r.j;return '<tr><td>'+esc(j.date)+'</td><td>'+esc(tTxt(j))+'</td><td>'+esc(r.w)+'</td><td>'+esc(placeFix(j.customer))+'</td><td>'+esc(j.type||'-')+'</td><td>'+esc(j.details)+'</td><td style="text-align:right">'+money(r.c)+'</td><td>'+esc(j.status)+'</td></tr>'}).join('');
   var html='<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายงานงานช่าง '+esc(mLabel(m))+'</title><style>body{font-family:Sarabun,Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px;vertical-align:top}th{background:#eee}</style></head><body><h2>รายงานงานช่าง '+esc(mLabel(m))+'</h2><p>รวม '+L.length+' งาน · ค่าบริการรวม '+money(sum)+' บาท</p><table><thead><tr><th>วันที่</th><th>เวลา</th><th>ช่าง</th><th>สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th>ค่าบริการ</th><th>สถานะ</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
   var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาตป๊อปอัปก่อน');return}
   w.document.write(html);w.document.close();setTimeout(function(){w.focus();w.print()},400);
@@ -1158,7 +1185,7 @@ $('btnCsvPlain').addEventListener('click',function(){csv('merged','csv')});
 $('btnBackup').addEventListener('click',backup);
 $('btnRestore').addEventListener('click',function(){$('fileIn').click()});
 $('fileIn').addEventListener('change',function(){restore(this.files&&this.files[0])});
-['fSearch','fMonth','fWorker','fStatus','fType'].forEach(function(i){$(i).addEventListener('input',function(){table(getJobs())})});
+['fSearch','fMonth','fWorker','fStatus','fType','fPlace'].forEach(function(i){$(i).addEventListener('input',function(){table(getJobs())})});
 $('themeBtn').addEventListener('click',function(){
   var r=document.documentElement,dark=r.getAttribute('data-theme')?r.getAttribute('data-theme')==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;
   r.setAttribute('data-theme',dark?'light':'dark');
@@ -1284,6 +1311,186 @@ var botOff=true;try{botOff=localStorage.getItem('botOff')==='1'}catch(e){}
   });
 })();
 if(botOff)$('botBtn').textContent='🤖 บอท: ปิด';else botStart();
+
+
+/* ===== v29: ล็อกชื่อลูกค้า/สถานที่ตามลิสต์ + จัดระเบียบรายการเก่า ===== */
+var PLACE_GROUPS=[
+ {g:'🍳 ครัว / ร้านอาหาร / อื่นๆ',l:['Central Kitchen B1','Central Kitchen 2fl','Banquet Kitchen Phase II','Chinese Kitchen Phase II','Bakery Kitchen Phase II','BB Pizza','Tongmon','Artisan','ตู้เสบียง','GAYA Rasterant','GAYA Tea Room','B-Eat Food','B-Eat Dessert','B-Eat Drink','B-Eat Café','Store Receiving','In-Terrace','Concordian School','BITEC LIVE']},
+ {g:'🟢 Creation Lab',l:['Creation Lab Ekkamai (CLE)']},
+ {g:'☕ Roots Coffee',l:['Roots Coffee สาขา BTB (BTB)','Roots Coffee สาขาเซ็นทรัลเวิลด์ (CTW)','Roots Coffee สาขาประดิษฐ์มนูธรรม (111)','Roots Coffee สาขาราชเทวี (RTW)','Roots Coffee สาขาอารีย์ (ARI)','Roots Coffee สาขาเอ็มควอเทีย (BTE)','Roots Coffee สาขาลาซาล (SLS)','Roots Coffee สาขาสาทร (BCS)','Roots Coffee สาขาทองหล่อ (THL)','Roots Coffee สาขาสาแดง (SLD)']},
+ {g:'🔥 Roastery / Roast / MONTY\'S',l:['Roastery Production Lasalle (CRL)','Roast สาขาทองหล่อ (RTL)','Roast สาขาเอ็มควอเทีย (REQ)','Roast สาขาเซ็นทรัลเวิลด์ (RCW)','Roast สาขาสาทร (RST)','MONTY\'S สาขาทองหล่อ (MTL)','MONTY\'S สาขาราชเทวี (MTR)','MONTY\'S สาขาสาทร (MTS)']}
+];
+var PLACE_HINT={'Central Kitchen B1':'ครัวกลาง B1','Central Kitchen 2fl':'ครัวกลางชั้น 2','GAYA Rasterant':'ครัว GAYA'};
+var MASTER=[];PLACE_GROUPS.forEach(function(g){g.l.forEach(function(p){MASTER.push(p)})});
+function pNorm(s){return String(s==null?'':s).toLowerCase().replace(/[\s()\-_.,'’"\/\\]+/g,'')}
+function pNoCode(p){return p.replace(/\s*\([^)]*\)\s*$/,'')}
+function pCode(p){var m=p.match(/\(([A-Za-z0-9]+)\)\s*$/);return m?m[1]:''}
+function pVars(p){var a=pNoCode(p);return [pNorm(p),pNorm(a),pNorm(a.replace(/สาขา/g,''))]}
+var ALIAS={};
+[['ครัวกลาง B1','Central Kitchen B1'],['ครัวกลางบี1','Central Kitchen B1'],['ครัวกลางชั้น 2','Central Kitchen 2fl'],['ครัวกลาง 2fl','Central Kitchen 2fl'],['ครัวกลางชั้นสอง','Central Kitchen 2fl'],['Central Kitchen 2F','Central Kitchen 2fl'],['Central Kitchen 2 floor','Central Kitchen 2fl'],['ครัว GAYA','GAYA Rasterant'],['ครัวกายา','GAYA Rasterant'],['GAYA Restaurant','GAYA Rasterant'],['GAYA Rastarant','GAYA Rasterant']].forEach(function(a){ALIAS[pNorm(a[0])]=a[1]});
+var PC={raw:null,v:null};
+function getExtras(){var raw=null,ok=true;try{raw=localStorage.getItem(KEY)}catch(e){ok=false}
+  if(ok&&PC.v&&PC.raw===raw)return PC.v;
+  var seen={},out=[];getAll().filter(function(j){return isPlaceRec(j)&&!j.deleted}).sort(function(a,b){return a.id-b.id}).forEach(function(j){var n=String(j.customer||'').trim();if(n&&!seen[n]&&MASTER.indexOf(n)<0){seen[n]=1;out.push(n)}});
+  if(ok){PC.raw=raw;PC.v=out}return out}
+function placeList(){return MASTER.concat(getExtras())}
+function addPlaceRec(name){var all=getAll(),p=getPend(),id=newId();all.push({id:id,date:today().slice(0,7)+'-01',worker:'__PLACE__',customer:name,cost:'0',status:DONE,details:'รายการสถานที่ของระบบ (ห้ามลบ)',start:'',end:'',type:'',updated:Date.now()});p[id]=1;putAll(all);setPend(p);schedSync()}
+function editPlaceRecs(name,newName){var all=getAll(),p=getPend(),now=Date.now();all.forEach(function(j){if(isPlaceRec(j)&&!j.deleted&&String(j.customer).trim()===name){if(newName)j.customer=newName;else j.deleted=true;j.updated=Math.max(now,(j.updated||0)+1);p[j.id]=1}});putAll(all);setPend(p);schedSync()}
+function brandOf(c){c=String(c==null?'':c);if(!c)return 'ไม่ระบุสถานที่';
+  if(MASTER.indexOf(c)>=0){
+    if(/^Roots Coffee/i.test(c))return 'Roots Coffee';if(/^Roast/i.test(c))return 'Roast / Roastery';if(/^MONTY/i.test(c))return "MONTY'S";if(/^Creation Lab/i.test(c))return 'Creation Lab';
+    if(/^GAYA/i.test(c))return 'GAYA';if(/^B-Eat/i.test(c))return 'B-Eat';if(/^Central Kitchen|Kitchen Phase II/i.test(c))return 'ครัวกลาง / Kitchen';return 'อื่นๆ (BITEC)'}
+  if(getExtras().indexOf(c)>=0)return 'สถานที่เพิ่มเอง';return 'ชื่อไม่ตรงลิสต์'}
+function isExact(c){return placeList().indexOf(c)>=0}
+function placeCanon(c){var n=pNorm(c),L=placeList();if(!n)return '';for(var i=0;i<L.length;i++)if(pNorm(L[i])===n)return L[i];return ''}
+function bg2(s){var m={};for(var i=0;i<s.length-1;i++){var k=s.substr(i,2);m[k]=(m[k]||0)+1}return m}
+function dice(a,b){if(a.length<2||b.length<2)return a===b?1:0;var x=bg2(a),y=bg2(b),t=0,k;for(k in x)if(y[k])t+=Math.min(x[k],y[k]);return 2*t/(a.length+b.length-2)}
+function placeMatch(old){
+  var n=pNorm(old);if(!n)return null;var L=placeList(),i,v;
+  for(i=0;i<L.length;i++){if(pVars(L[i]).indexOf(n)>=0)return {p:L[i],t:'exact'}}
+  if(ALIAS[n]&&L.indexOf(ALIAS[n])>=0)return {p:ALIAS[n],t:'alias'};
+  var hit=[];MASTER.forEach(function(p){var c=pCode(p);if(c&&new RegExp('(^|[^A-Za-z0-9])'+c+'($|[^A-Za-z0-9])','i').test(String(old)))hit.push(p)});
+  if(hit.length===1)return {p:hit[0],t:'code'};
+  var sc=[];
+  L.forEach(function(p){var best=0;pVars(p).forEach(function(v){if(!v)return;var s=dice(n,v);if(n.length>=4&&v.length>=4&&(v.indexOf(n)>=0||n.indexOf(v)>=0))s=Math.max(s,0.6+0.3*Math.min(n.length,v.length)/Math.max(n.length,v.length));if(s>best)best=s});sc.push({p:p,s:best})});
+  sc.sort(function(a,b){return b.s-a.s});
+  if(sc[0]&&sc[0].s>=0.6&&(!sc[1]||sc[0].s-sc[1].s>=0.08))return {p:sc[0].p,t:'fuzzy'};
+  return null;
+}
+function placeFix(c){c=String(c==null?'':c);if(isExact(c))return c;var m=placeMatch(c);return (m&&m.t!=='fuzzy')?m.p:c}
+function pHit(p,q){if(!q)return true;var hay=pNorm(p+' '+(PLACE_HINT[p]||'')+' '+pCode(p)+' '+brandOf(p));return String(q).toLowerCase().split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(pNorm(t))>=0})}
+function placeOpts(sel,first,q,excl){
+  var h='<option value="">'+esc(first)+'</option>',ex=getExtras().filter(function(p){return p!==excl&&(p===sel||pHit(p,q))});
+  PLACE_GROUPS.forEach(function(g){var L=g.l.filter(function(p){return p!==excl&&(p===sel||pHit(p,q))});if(!L.length)return;h+='<optgroup label="'+esc(g.g)+'">'+L.map(function(p){return '<option value="'+esc(p)+'"'+(p===sel?' selected':'')+'>'+esc(p+(PLACE_HINT[p]?' ('+PLACE_HINT[p]+')':''))+'</option>'}).join('')+'</optgroup>'});
+  if(ex.length)h+='<optgroup label="➕ สถานที่ที่เพิ่มเอง">'+ex.map(function(p){return '<option value="'+esc(p)+'"'+(p===sel?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</optgroup>';
+  return h;
+}
+function placeInit(keep){var s=$('customerName'),q=($('placeSearch')||{}).value||'',cur=keep==null?s.value:keep;
+  s.innerHTML=placeOpts(cur,'— เลือกชื่อลูกค้า / สถานที่ จากรายการ —',q);if(cur&&placeList().indexOf(cur)>=0)s.value=cur;else s.value='';
+  var c=$('placeCount');if(c){var n=placeList().filter(function(p){return pHit(p,q)}).length;c.textContent=q.trim()?(n?'พบ '+n+' แห่ง':'ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่'):''}}
+$('placeSearch').addEventListener('input',function(){var ms=placeList().filter(function(p){return pHit(p,$('placeSearch').value)});placeInit(ms.length===1?ms[0]:null);if(ms.length===1)$('customerName').value=ms[0]});
+var PREC=[];
+function placeRecent(){var el=$('placeRecent');if(!el)return;el.innerHTML='';PREC=[];return;var who=WK.length?WK.slice():(myName()?[myName()]:[]);PREC=[];if(!who.length){el.innerHTML='';return}
+  var seen={};getJobs().slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.id-a.id)}).forEach(function(j){if(PREC.length>=5)return;var c=String(j.customer||'');if(!c||seen[c]||!isExact(c))return;if(!wl(j).some(function(w){return who.indexOf(w)>=0}))return;seen[c]=1;PREC.push(c)});
+  el.innerHTML=PREC.length?PREC.map(function(c,i){return '<button type="button" class="b-sm b-gray" data-pr="'+i+'">'+esc(c)+'</button>'}).join(''):''}
+$('placeRecent').addEventListener('click',function(e){var b=e.target.closest('button[data-pr]');if(!b)return;var c=PREC[Number(b.getAttribute('data-pr'))];if(!c)return;$('placeSearch').value='';placeInit(c);$('customerName').value=c});
+var _wd=wkDraw;wkDraw=function(){_wd();placeRecent()};
+function placeSetEdit(v){
+  $('placeSearch').value='';placeInit(v);var s=$('customerName');
+  if(v&&placeList().indexOf(v)<0){var o=document.createElement('option');o.value=v;o.textContent='⚠️ '+v+' (ชื่อเดิม — ต้องเลือกสถานที่ใหม่ให้ตรงลิสต์)';s.insertBefore(o,s.options[1]||null);s.value=v}
+}
+function placeAdd(){
+  var nm=$('placeNew').value.replace(/\s+/g,' ').trim();if(!nm){toast('⚠️ พิมพ์ชื่อสถานที่ก่อน');return}
+  var ex=placeCanon(nm);
+  if(ex){placeInit(ex);$('customerName').value=ex;$('placeNew').value='';$('placeAddRow').style.display='none';toast('มีสถานที่นี้อยู่ในรายการแล้ว เลือกให้แล้ว');return}
+  if(!window.confirm('เพิ่มสถานที่ใหม่ "'+nm+'" เข้าลิสต์ ใช่หรือไม่?'))return;
+  addPlaceRec(nm);
+  $('placeSearch').value='';placeInit(nm);$('customerName').value=nm;$('placeNew').value='';$('placeAddRow').style.display='none';toast('➕ เพิ่มสถานที่ใหม่แล้ว');
+}
+$('placeAddBtn').addEventListener('click',function(){var r=$('placeAddRow');r.style.display=r.style.display==='none'?'flex':'none';if(r.style.display!=='none')$('placeNew').focus()});
+$('placeAddOk').addEventListener('click',placeAdd);
+$('placeNew').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();placeAdd()}});
+/* --- จัดระเบียบรายการเก่า --- */
+var MIG=[];
+function migScan(){
+  var cnt={},ord=[];getJobs().forEach(function(j){var c=String(j.customer==null?'':j.customer);if(isExact(c))return;if(!(c in cnt)){cnt[c]=0;ord.push(c)}cnt[c]++});
+  ord.sort(function(a,b){return cnt[b]-cnt[a]});
+  return ord.map(function(c){return {old:c,cnt:cnt[c],m:placeMatch(c)}});
+}
+function migOpen(){
+  MIG=migScan();var tot=0;MIG.forEach(function(r){tot+=r.cnt});
+  if(!MIG.length){toast('✅ ชื่อสถานที่ทุกรายการตรงกับลิสต์แล้ว');return}
+  $('placeSum').innerHTML='พบ <b>'+tot+'</b> งาน ที่ชื่อสถานที่ไม่ตรงลิสต์ (<b>'+MIG.length+'</b> ชื่อ) — ตรวจช่องที่เลือกให้ แล้วกดยืนยัน (ชื่อที่ไม่เลือก = คงเดิม)';
+  $('placeRows').innerHTML=MIG.map(function(r,i){
+    var m=r.m,tag=m?(m.t==='fuzzy'?'<span class="tg2 tg-md">เดาให้ ตรวจดูอีกครั้ง</span>':'<span class="tg2 tg-ok">ตรงแน่นอน</span>'):'<span class="tg2 tg-no">ยังไม่ตรง เลือกเอง</span>';
+    var o=placeOpts(m?m.p:'','— ยังไม่เลือก (คงชื่อเดิม) —');
+    if(r.old)o+='<option value="__keep__">➕ ใช้ชื่อ "'+esc(r.old)+'" เป็นสถานที่ใหม่</option>';
+    return '<div class="pr"><div><b>'+esc(r.old||'(ไม่ได้ระบุสถานที่)')+'</b> <small>'+r.cnt+' งาน</small>'+tag+'</div><select data-mi="'+i+'">'+o+'</select></div>'}).join('');
+  $('placeBox').style.display='flex';
+}
+function migApply(){
+  var map={},n=0,add=0,keepNames=[];
+  [].forEach.call($('placeRows').querySelectorAll('select[data-mi]'),function(s){var r=MIG[Number(s.getAttribute('data-mi'))],v=s.value;if(!r||!v)return;if(v==='__keep__')keepNames.push(r.old);else map[r.old]=v});
+  if(keepNames.length){keepNames.forEach(function(k){var nm=k.replace(/\s+/g,' ').trim();if(nm&&placeList().indexOf(nm)<0){addPlaceRec(nm);add++}map[k]=nm})}
+  var jobs=getJobs();
+  jobs.forEach(function(j){var c=String(j.customer==null?'':j.customer);if(Object.prototype.hasOwnProperty.call(map,c)&&map[c]!==c){j.customer=map[c];n++}});
+  if(!n&&!add){toast('ยังไม่ได้เลือกอะไรให้เปลี่ยน');return}
+  setJobs(jobs);placeInit();render();
+  var left=migScan().length;
+  $('placeBox').style.display='none';
+  toast('🏢 อัปเดตชื่อสถานที่ '+n+' งานแล้ว'+(left?' · ยังเหลือ '+left+' ชื่อที่ไม่ตรงลิสต์':' · ครบทุกรายการ'));
+}
+$('placeBtn').addEventListener('click',migOpen);
+$('placeApply').addEventListener('click',migApply);
+$('placeClose').addEventListener('click',function(){$('placeBox').style.display='none'});
+document.addEventListener('click',function(e){if(e.target.id==='placeOpen')migOpen()});
+function placeBanner(){
+  var n=0;getJobs().forEach(function(j){if(!isExact(String(j.customer==null?'':j.customer)))n++});
+  var b=n?'<div class="psum"><b>🏢 มี '+n+' งานที่ชื่อสถานที่ไม่ตรงลิสต์</b> <button class="b-sm b-warn" id="placeOpen" type="button">จัดระเบียบ</button></div>':'';
+  if(n)$('alerts').innerHTML+=b;
+  var a2=$('placeAlert2');if(a2)a2.innerHTML=b;
+}
+placeInit();
+
+/* ===== v30: ตัวกรองสถานที่ / สรุปแบรนด์ / Excel 2 แผ่น / จัดการสถานที่ ===== */
+function placeFilterFill(){
+  var f=$('fPlace');if(!f)return;var cur=f.value,jobs=getJobs(),cs={},bs={};
+  jobs.forEach(function(j){var c=String(j.customer||'');if(c){cs[c]=1;bs[brandOf(c)]=1}});
+  var b=Object.keys(bs).sort(),c=Object.keys(cs).sort();
+  f.innerHTML='<option value="">ทุกสถานที่</option>'+(b.length?'<optgroup label="รวมตามแบรนด์ / กลุ่ม">'+b.map(function(x){return '<option value="brand:'+esc(x)+'">'+esc(x)+' (ทั้งกลุ่ม)</option>'}).join('')+'</optgroup>':'')+(c.length?'<optgroup label="รายสถานที่">'+c.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')+'</optgroup>':'');
+  if(cur&&(cs[cur]||(cur.indexOf('brand:')===0&&bs[cur.slice(6)])))f.value=cur;
+}
+function placeAgg(L){
+  var B={};L.forEach(function(j){var c=String(j.customer||'')||'(ไม่ระบุ)',bn=brandOf(j.customer),b=B[bn]=B[bn]||{n:0,cost:0,min:0,pl:{}},x=b.pl[c]=b.pl[c]||{n:0,cost:0,min:0};
+    b.n++;b.cost+=cost(j);b.min+=dur(j);x.n++;x.cost+=cost(j);x.min+=dur(j)});
+  return B}
+function placeDash(){
+  var el=$('placeDash');if(!el)return;var m=$('fMonth').value,jobs=getJobs(),L=m?jobs.filter(function(j){return mKey(j)===m}):jobs;
+  if(!L.length){el.innerHTML='<div class="empty">ยังไม่มีข้อมูล</div>';return}
+  var B=placeAgg(L),ks=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n}),mx=Math.max(1,B[ks[0]].n);
+  el.innerHTML=ks.map(function(k,i){var b=B[k],pk=Object.keys(b.pl).sort(function(x,y){return b.pl[y].n-b.pl[x].n});
+    return '<details class="bd"><summary class="row"><span class="nm" style="width:150px" title="'+esc(k)+'">🏢 '+esc(k)+'</span><div class="tr"><div class="fl" style="width:'+(b.n/mx*100)+'%;background:'+COL[i%COL.length]+'"></div></div><span class="v" style="width:70px">'+b.n+' งาน</span></summary>'
+     +'<div class="bdt" style="padding-left:14px">รวม '+b.n+' งาน · ค่าบริการ '+money(b.cost)+' บาท'+(b.min?' · ⏱️ '+hm(b.min):'')+'</div><div class="bdl">'+pk.map(function(c){var x=b.pl[c];return '<div><span>'+esc(c)+'</span><span>'+x.n+' ครั้ง · '+money(x.cost)+' บาท'+(x.min?' · '+hm(x.min):'')+'</span></div>'}).join('')+'</div></details>'}).join('');
+}
+function placeSheet(jobs){
+  var B=placeAgg(jobs),ks=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n}),rows=[],tn=0,tc=0,tm=0;
+  ks.forEach(function(k){var b=B[k];Object.keys(b.pl).sort(function(x,y){return b.pl[y].n-b.pl[x].n}).forEach(function(c){var x=b.pl[c];rows.push([k,c,x.n,x.cost,Math.round(x.min/60*100)/100])});
+    rows.push([k,'▶ รวมทั้งกลุ่ม',b.n,b.cost,Math.round(b.min/60*100)/100]);tn+=b.n;tc+=b.cost;tm+=b.min});
+  rows.push(['ทั้งหมด','รวมทุกสถานที่',tn,tc,Math.round(tm/60*100)/100]);
+  return {name:'สรุปตามสถานที่',head:['แบรนด์/กลุ่ม','สถานที่','จำนวนงาน','ค่าบริการรวม (บาท)','เวลารวม (ชม.)'],rows:rows,hStyle:[1,1,1,1,1],cStyle:[0,4,6,5,5],maxW:[24,46,12,20,16]};
+}
+/* --- ผู้ดูแล: จัดการสถานที่ที่เพิ่มเอง --- */
+function admRender(){
+  var ex=getExtras(),cnt={};getJobs().forEach(function(j){cnt[j.customer]=(cnt[j.customer]||0)+1});
+  $('admSum').textContent=ex.length?'สถานที่ที่ช่างกดเพิ่มเอง '+ex.length+' แห่ง · ใช้ลบ เปลี่ยนชื่อ หรือรวมเข้ากับชื่อในลิสต์ทางการ':'ยังไม่มีสถานที่ที่ช่างเพิ่มเอง';
+  $('admRows').innerHTML=ex.map(function(e,i){var n=cnt[e]||0;
+    return '<div class="pr"><b>'+esc(e)+'</b> <small>'+n+' งาน</small><select data-ms="'+i+'">'+placeOpts('','— เลือกสถานที่ที่จะรวมเข้าด้วย —','',e)+'</select><div class="ab"><button type="button" class="b-sm b-ok" data-ad="mrg" data-i="'+i+'">🔀 รวมเข้ากับที่เลือก</button><button type="button" class="b-sm b-gray" data-ad="ren" data-i="'+i+'">✏️ เปลี่ยนชื่อ</button><button type="button" class="b-sm b-warn" data-ad="del" data-i="'+i+'">🗑️ ลบ</button></div></div>'}).join('');
+}
+function admOpen(){
+  var c=cfg();if(c.pass){var pw=window.prompt('ใส่รหัสผ่านแผนก (รหัสเดียวกับตั้งค่าซิงก์) เพื่อเข้าหน้าผู้ดูแล');if(pw===null)return;if(pw!==c.pass){toast('🔒 รหัสไม่ถูกต้อง');return}}
+  admRender();$('placeAdm').style.display='flex';
+}
+function mergePlace(from,to){var jobs=getJobs(),n=0;jobs.forEach(function(j){if(j.customer===from){j.customer=to;n++}});if(n)setJobs(jobs);editPlaceRecs(from,null);placeInit();render();admRender();toast('🔀 รวม '+n+' งานเข้ากับ "'+to+'" แล้ว')}
+$('placeAdminBtn').addEventListener('click',admOpen);
+$('admClose').addEventListener('click',function(){$('placeAdm').style.display='none'});
+$('admRows').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-ad]');if(!b)return;var ex=getExtras(),i=Number(b.getAttribute('data-i')),name=ex[i],act=b.getAttribute('data-ad');if(!name)return;
+  var n=getJobs().filter(function(j){return j.customer===name}).length;
+  if(act==='del'){if(n){toast('⚠️ มี '+n+' งานใช้สถานที่นี้อยู่ ต้องรวมเข้ากับสถานที่อื่นก่อน');return}if(!confirm('ลบสถานที่ "'+name+'" ออกจากลิสต์?'))return;editPlaceRecs(name,null);placeInit();render();admRender();toast('🗑️ ลบสถานที่แล้ว')}
+  else if(act==='mrg'){var sel=$('admRows').querySelector('select[data-ms="'+i+'"]'),to=sel&&sel.value;if(!to){toast('⚠️ เลือกสถานที่ที่จะรวมเข้าด้วยก่อน');return}if(!confirm('รวม "'+name+'" ('+n+' งาน) เข้ากับ "'+to+'" ใช่หรือไม่?'))return;mergePlace(name,to)}
+  else if(act==='ren'){var nm=window.prompt('ชื่อใหม่ของสถานที่',name);if(nm===null)return;nm=nm.replace(/\s+/g,' ').trim();if(!nm||nm===name)return;
+    var ex2=placeCanon(nm);if(ex2&&ex2!==name){if(confirm('มี "'+ex2+'" อยู่ในลิสต์แล้ว รวมเข้าด้วยกันเลยหรือไม่?'))mergePlace(name,ex2);return}
+    var jobs=getJobs();jobs.forEach(function(j){if(j.customer===name)j.customer=nm});setJobs(jobs);editPlaceRecs(name,nm);placeInit();render();admRender();toast('✏️ เปลี่ยนชื่อแล้ว')}
+});
+/* ย้ายสถานที่ที่เคยเก็บในเครื่อง (เวอร์ชันก่อน) ขึ้นระบบกลาง */
+(function(){var a=lsGet('extraPlaces',[]);if(Array.isArray(a)&&a.length){a.forEach(function(n){n=String(n||'').replace(/\s+/g,' ').trim();if(n&&placeList().indexOf(n)<0)addPlaceRec(n)});lsSet('extraPlaces',[])}})();
+
+function autoFixPlaces(){
+  var jobs=getJobs(),n=0;
+  jobs.forEach(function(j){var c=String(j.customer==null?'':j.customer);if(!c||isExact(c))return;var m=placeMatch(c);if(m&&m.t!=='fuzzy'){j.customer=m.p;n++}});
+  if(n){setJobs(jobs)}
+}
+var _r3=render;render=function(){autoFixPlaces();_r3();placeBanner();placeFilterFill();placeDash();placeRecent();if(editId==null)placeInit()};
 
 $('jobDate').value=today();
 legacyFix();wkSet(myName());
