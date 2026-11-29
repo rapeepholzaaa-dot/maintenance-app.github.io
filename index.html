@@ -17,7 +17,7 @@ header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-r
 header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.9;font-size:14px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .card h2{margin:0 0 14px;font-size:17px;padding-left:10px;border-left:5px solid var(--p)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .kpi{border-radius:14px;padding:16px;color:#fff}
 .kpi b{display:block;font-size:26px;margin-top:4px}.kpi span{font-size:13px;opacity:.95}
 .k1{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.k2{background:linear-gradient(135deg,#10b981,#34d399)}.k3{background:linear-gradient(135deg,#f59e0b,#fb923c)}.k4{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
@@ -38,7 +38,7 @@ button:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .b-ghost{background:rgba(255,255,255,.2)}
 .b-sm{padding:6px 10px;font-size:12px;margin:2px}
 .b-line{background:var(--line)}.b-ok{background:var(--ok)}.b-del{background:var(--bad)}.b-warn{background:var(--warn)}.b-exp{background:#f59e0b}.b-gray{background:#64748b}
-.charts{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+.charts{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
 .charts .card{margin-top:0}
 .mon{font-weight:700;margin:10px 0 6px;font-size:14px}
 .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
@@ -142,7 +142,7 @@ tbody tr.jr td:nth-child(3){min-width:130px}
 .tabs button{flex:1;background:var(--card);color:var(--text);border:1.5px solid var(--bd2);font-size:15px;padding:12px 6px}
 .tabs button.on{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-color:transparent}
 body[data-tab="dash"] [data-tab]:not([data-tab="dash"]),body[data-tab="add"] [data-tab]:not([data-tab="add"]),body[data-tab="list"] [data-tab]:not([data-tab="list"]){display:none!important}
-.dk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.dk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .dk div{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
 .dk span{font-size:13px;color:var(--muted);font-weight:700}.dk b{display:block;font-size:24px;margin:4px 0 2px}.dk small{font-size:12px;color:var(--muted)}
 .dk .bad b{color:var(--bad)}
@@ -490,7 +490,6 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
   <div class="kpi k1" data-i="📋"><span>📋 งานทั้งหมด</span><b id="kTotal">0</b></div>
   <div class="kpi k2" data-i="✅"><span>✅ เสร็จสิ้น</span><b id="kDone">0</b></div>
   <div class="kpi k3" data-i="⏳"><span>⏳ ค้างดำเนินการ</span><b id="kWait">0</b></div>
-  <div class="kpi k4" data-i="💰"><span>💰 รายได้รวม (บาท)</span><b id="kSum">0</b></div>
 </div>
 <div data-tab="dash" id="dashX"></div>
 
@@ -502,10 +501,9 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
       <div class="fg"><label for="workerName">ชื่อช่างผู้ดำเนินการ <span class="sub">(งานเดียวมีได้หลายคน)</span></label><div class="chips" id="wChips"></div><div class="wrow"><input type="text" id="workerName" list="workerList" placeholder="พิมพ์ชื่อช่าง แล้วกด Enter เพื่อเพิ่มคนถัดไป"><button class="b-sm b-gray" id="wAdd" type="button">➕ เพิ่มช่าง</button></div><datalist id="workerList"></datalist></div>
     </div>
     <div class="grid">
-      <div class="fg"><label for="customerName" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">ชื่อลูกค้า / สถานที่</label><div id="placeRecent" class="plc-recent" style="display:none"></div><input type="search" id="placeSearch" autocomplete="off" placeholder="🔍 พิมพ์ค้นหาสถานที่ เช่น ทองหล่อ / BTB / Roast"><select id="customerName"></select><small id="placeCount" style="color:var(--muted)"></small>
+      <div class="fg" style="grid-column:1/-1"><label for="placeSearch">ชื่อลูกค้า / สถานที่</label><div id="placeRecent" class="plc-recent" style="display:none"></div><input type="search" id="placeSearch" autocomplete="off" placeholder="🔍 พิมพ์ค้นหาสถานที่ เช่น ทองหล่อ / BTB / Roast"><select id="customerName"></select><small id="placeCount" style="color:var(--muted)"></small>
         <div class="plc-tools"><button class="b-sm b-gray" id="placeAddBtn" type="button">➕ เพิ่มสถานที่ใหม่ (ไม่มีในรายการ)</button></div>
         <div class="plc-add" id="placeAddRow" style="display:none"><input type="text" id="placeNew" maxlength="60" placeholder="พิมพ์ชื่อสถานที่ใหม่ที่ไม่มีในรายการ"><button class="b-sm b-ok" id="placeAddOk" type="button">ยืนยันเพิ่ม</button></div></div>
-      <div class="fg"><label for="jobCost">ค่าอะไหล่ / ค่าบริการ (บาท)</label><input type="number" id="jobCost" placeholder="0" min="0" step="any"></div>
     </div>
     <div class="grid">
       <div class="fg"><label for="jobStatus">สถานะงาน</label>
@@ -524,7 +522,6 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 
 <div data-tab="dash" class="charts" id="secCharts" style="margin-top:16px">
   <div class="card"><h2>📊 งานของช่างแต่ละคน (รายเดือน)</h2><div id="sumWorkers"></div></div>
-  <div class="card"><h2>💵 รายได้รายเดือน</h2><div id="revChart"></div></div>
   <div class="card"><h2>🥧 สถานะงาน</h2><div id="statusChart"></div></div>
 </div>
 
@@ -547,7 +544,7 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
   </div>
   <div class="tbar"><button class="b-sm b-gray" id="btnOpenAll" type="button">📂 ขยายทั้งหมด</button><button class="b-sm b-gray" id="btnCloseAll" type="button">📁 ย่อทั้งหมด</button><span class="cnt" id="tblInfo"></span></div>
   <div class="tw"><table>
-    <thead><tr><th>เวลา</th><th>ช่าง</th><th>ลูกค้า / สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th>ค่าบริการ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+    <thead><tr><th>เวลา</th><th>ช่าง</th><th>ลูกค้า / สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th></th><th>สถานะ</th><th>จัดการ</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table></div>
   <div class="tools">
@@ -643,13 +640,13 @@ function save(){
   var ts=$('timeStart').value,te=$('timeEnd').value;
   
   var jobs=getJobs();
-  var rec={date:date,worker:w,customer:c,cost:String(Math.max(0,Number($('jobCost').value)||0)),status:$('jobStatus').value,details:d,start:ts,end:te,type:$('jobType').value},ed=editId,msg='✅ บันทึกงานเรียบร้อย',ex=null;
+  var rec={date:date,worker:w,customer:c,status:$('jobStatus').value,details:d,start:ts,end:te,type:$('jobType').value},ed=editId,msg='✅ บันทึกงานเรียบร้อย',ex=null;
   if(ed!=null)ex=jobs.filter(function(x){return x.id===ed})[0];
-  if(ex){for(var k in rec)ex[k]=rec[k];msg='✏️ แก้ไขข้อมูลเรียบร้อย'}else{rec.id=newId();jobs.push(rec)}
+  if(ex){for(var k in rec)ex[k]=rec[k];msg='✏️ แก้ไขข้อมูลเรียบร้อย'}else{rec.cost='0';rec.id=newId();jobs.push(rec)}
   editId=null;editUI();
   if(ed==null&&WK.length===1)setMy(w);
   DOPEN[date]=true;setJobs(jobs);
-  ['workerName','customerName','placeSearch','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});
+  ['workerName','customerName','placeSearch','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});
   $('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();
   wkSet(myName());
   render();toast(msg);
@@ -668,16 +665,13 @@ function openRow(j){var d=j.date?dAgo(j.date):0;
 function showOpen(){var l=OPENL.slice();$('openList').innerHTML=l.map(openRow).join('')||'<div class="empty">ไม่มีงานค้าง 🎉</div>';$('openCnt').textContent=l.length+' รายการ';$('openBox').style.display='flex';$('openList').scrollTop=0}
 function hideOpen(){$('openBox').style.display='none'}
 function dash(jobs){
-  var t=today(),mk=t.slice(0,7),pk=prevKey(mk),td=0,od=0,mc=0,ms=0,ps=0,open=[];
-  jobs.forEach(function(j){var k=mKey(j),c=cost(j);
+  var t=today(),mk=t.slice(0,7),td=0,od=0,mc=0,open=[];
+  jobs.forEach(function(j){var k=mKey(j);
     if(j.date===t)td++;
-    if(k===mk){mc++;ms+=c}else if(k===pk)ps+=c;
+    if(k===mk)mc++;
     if(j.status!==DONE){open.push(j);if(j.date&&dAgo(j.date)>SD())od++}});
-  var dl=ps?Math.round((ms-ps)/ps*100):null;
-  var cmp=dl===null?'ยังไม่มีข้อมูลเดือนก่อน':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% จากเดือนก่อน';
   var h='<div class="dk"><div><span>📅 งานวันนี้</span><b>'+td+'</b><small>รายการ</small></div>'
    +'<div class="'+(od?'bad':'')+'"><span>🚨 ค้างเกิน '+SD()+' วัน</span><b>'+od+'</b><small>'+(od?'ควรรีบเช็ก':'ไม่มีงานตกค้าง')+'</small></div>'
-   +'<div><span>💰 รายได้เดือนนี้</span><b>'+money(ms)+'</b><small>'+cmp+'</small></div>'
    +'<div><span>🔧 งานเดือนนี้</span><b>'+mc+'</b><small>รายการ</small></div></div>';
   open.sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   h+='<div class="card"><h2>⏳ งานค้างที่ต้องรีบทำ</h2>';
@@ -704,8 +698,7 @@ function render(){
   $('workerList').innerHTML=workers.map(function(w){return '<option value="'+esc(w)+'">'}).join('');
 
   var done=jobs.filter(function(j){return j.status===DONE}).length;
-  var sum=jobs.reduce(function(a,j){return a+cost(j)},0);
-  $('kTotal').textContent=jobs.length;$('kDone').textContent=done;$('kWait').textContent=jobs.length-done;$('kSum').textContent=money(sum);
+  $('kTotal').textContent=jobs.length;$('kDone').textContent=done;$('kWait').textContent=jobs.length-done;
 
   dash(jobs);
   charts(jobs,months,workers,done);
@@ -715,8 +708,8 @@ function render(){
 }
 
 function charts(jobs,months,workers,done){
-  var sw=$('sumWorkers'),rc=$('revChart'),sc=$('statusChart');
-  if(!jobs.length){var e='<div class="empty">ยังไม่มีข้อมูลงานในระบบ</div>';sw.innerHTML=e;rc.innerHTML=e;sc.innerHTML=e;return}
+  var sw=$('sumWorkers'),sc=$('statusChart');
+  if(!jobs.length){var e='<div class="empty">ยังไม่มีข้อมูลงานในระบบ</div>';sw.innerHTML=e;sc.innerHTML=e;return}
   var data={},max=1;
   jobs.forEach(function(j){var k=mKey(j);if(!k)return;data[k]=data[k]||{};wl(j).forEach(function(w){data[k][w]=(data[k][w]||0)+1;if(data[k][w]>max)max=data[k][w]})});
   var h='';
@@ -728,11 +721,6 @@ function charts(jobs,months,workers,done){
     });
   });
   sw.innerHTML=h||'<div class="empty">ไม่มีข้อมูลวันที่</div>';
-
-  var rev={};jobs.forEach(function(j){var k=mKey(j);if(k)rev[k]=(rev[k]||0)+cost(j)});
-  var ks=Object.keys(rev).sort().slice(-6),rm=1;
-  ks.forEach(function(k){if(rev[k]>rm)rm=rev[k]});
-  rc.innerHTML=ks.length?'<div class="cols">'+ks.map(function(k,i){var p=k.split('-');return '<div class="col"><em>'+money(rev[k])+'</em><div class="bar" style="height:'+Math.round(rev[k]/rm*130)+'px;background:linear-gradient(180deg,'+COL[i%COL.length]+'aa,'+COL[i%COL.length]+')"></div><small>'+esc((TH[parseInt(p[1],10)-1]||'').slice(0,4))+'<br>'+(parseInt(p[0],10)+543)+'</small></div>'}).join('')+'</div>':'<div class="empty">ไม่มีข้อมูล</div>';
 
   var pct=Math.round(done/jobs.length*100);
   sc.innerHTML='<div class="donutbox"><div class="donut" style="background:conic-gradient(var(--ok) 0 '+pct+'%,var(--warn) '+pct+'% 100%)"><div>'+pct+'%<br><small style="font-size:11px;color:var(--muted)">เสร็จสิ้น</small></div></div><div class="legend"><span><i class="dot" style="background:var(--ok)"></i>เสร็จ '+done+'</span><span><i class="dot" style="background:var(--warn)"></i>ค้าง '+(jobs.length-done)+'</span></div></div>';
@@ -792,7 +780,7 @@ function table(jobs){
         +'<td>'+esc(j.customer)+'</td>'
         +'<td>'+typeBadge(j.type)+'</td>'
         +'<td><div class="dt" title="กดเพื่อดูทั้งหมด / ย่อ">'+esc(j.details).replace(/\n/g,'<br>')+'</div></td>'
-        +'<td style="white-space:nowrap">'+money(r.c)+' บาท'+(multi?'<div class="sub">แบ่งจาก '+money(cost(j))+' ÷ '+r.n+' คน</div>':'')+'</td>'
+        +'<td></td>'
         +'<td><span class="badge '+(ok?'s-ok':'s-wait')+'" title="'+esc(j.status)+'">'+(ok?'✅ เสร็จสิ้น':'⏳ กำลังทำ / รออะไหล่')+'</span>'+stale(j)+'</td>'
         +'<td><button class="mbtn" type="button" aria-label="แสดงปุ่มจัดการงานนี้">⋯ จัดการ</button><div class="acts">'
         +'<button class="ib b-line" data-act="line" data-id="'+j.id+'" type="button" title="ส่งเข้า LINE" aria-label="ส่งเข้า LINE">💬</button>'
@@ -820,7 +808,7 @@ $('tbody').addEventListener('click',function(e){
   var id=Number(b.getAttribute('data-id')),act=b.getAttribute('data-act'),jobs=getJobs();
   var j=jobs.filter(function(x){return x.id===id})[0];if(!j)return;
   if(act==='line'){
-    var t='📌 สรุปรายงานการปฏิบัติงาน\n🗓️ วันที่: '+j.date+'\n⏰ เวลา: '+tTxt(j)+'\n🛠️ ช่างผู้ดูแล: '+j.worker+(j.type?'\n🏷️ ประเภท: '+j.type:'')+'\n🏢 สถานที่: '+j.customer+'\n📝 รายละเอียด: '+j.details+'\n💰 ค่าบริการ: '+money(cost(j))+' บาท\n✅ สถานะ: '+j.status;
+    var t='📌 สรุปรายงานการปฏิบัติงาน\n🗓️ วันที่: '+j.date+'\n⏰ เวลา: '+tTxt(j)+'\n🛠️ ช่างผู้ดูแล: '+j.worker+(j.type?'\n🏷️ ประเภท: '+j.type:'')+'\n🏢 สถานที่: '+j.customer+'\n📝 รายละเอียด: '+j.details+'\n✅ สถานะ: '+j.status;
     window.open('https://line.me/R/msg/text/?'+encodeURIComponent(t),'_blank');
   }else if(act==='tog'){
     j.status=j.status===DONE?'กำลังดำเนินการ / รออะไหล่':DONE;setJobs(jobs);render();toast('อัปเดตสถานะแล้ว');
@@ -908,15 +896,15 @@ function csv(mode,fmt){
   var sorted=jobs.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'')});
   var split=mode==='split';
   var rows=split?wrows(sorted):csvMerged(sorted);
-  var head=['วันที่','เวลาเริ่ม','เวลาเสร็จ',split?'ช่างผู้ดูแล':'ช่างผู้ดูแล (รวมทุกคน)','ลูกค้า/สถานที่','แบรนด์/กลุ่ม','รายละเอียดงาน',split?'ค่าบริการ (แบ่งต่อคน)':'ค่าบริการ','สถานะ','ประเภทงาน','จำนวนช่างในงาน'];
+  var head=['วันที่','เวลาเริ่ม','เวลาเสร็จ',split?'ช่างผู้ดูแล':'ช่างผู้ดูแล (รวมทุกคน)','ลูกค้า/สถานที่','แบรนด์/กลุ่ม','รายละเอียดงาน','สถานะ','ประเภทงาน','จำนวนช่างในงาน'];
   var nm=(split?'รายงานแยกรายช่าง_':'รายงานแผนกช่าง_')+today();
   if(fmt==='csv'){
     var out='\uFEFF'+head.join(',')+'\r\n';
-    rows.forEach(function(r){var j=r.j;out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(brandOf(j.customer)),q(j.details),r.c,q(j.status),q(j.type),r.n].join(',')+'\r\n'});
+    rows.forEach(function(r){var j=r.j;out+=[q(j.date),q(j.start),q(j.end),q(r.w),q(j.customer),q(brandOf(j.customer)),q(j.details),q(j.status),q(j.type),r.n].join(',')+'\r\n'});
     download(nm+'.csv',out,'text/csv;charset=utf-8;');toast('ส่งออก CSV แล้ว ('+rows.length+' แถว)');return;
   }
-  var data=rows.map(function(r){var j=r.j;return [String(j.date||''),String(j.start||''),String(j.end||''),r.w,String(j.customer||''),brandOf(j.customer),String(j.details||''),r.c,String(j.status||''),String(j.type||''),r.n]});
-  var blob=buildXlsx(head,data,[1,7,8,1,1,1,1,1,1,1,1],[0,2,3,4,4,0,4,5,0,0,6],[14,12,12,36,34,18,60,16,28,14,16],null,placeSheet(jobs));
+  var data=rows.map(function(r){var j=r.j;return [String(j.date||''),String(j.start||''),String(j.end||''),r.w,String(j.customer||''),brandOf(j.customer),String(j.details||''),String(j.status||''),String(j.type||''),r.n]});
+  var blob=buildXlsx(head,data,[1,7,8,1,1,1,1,1,1,1],[0,2,3,4,4,0,4,0,0,6],[14,12,12,36,34,18,60,28,14,16],null,placeSheet(jobs));
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.xlsx';a.style.display='none';document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
   toast('ส่งออก Excel แล้ว ('+rows.length+' แถว)');
@@ -954,11 +942,11 @@ function monthText(){
   if(!m){var ks=jobs.map(mKey).filter(Boolean).sort();m=ks[ks.length-1]||''}
   var L=jobs.filter(function(j){return m&&mKey(j)===m});if(!L.length)return '';
   var g={},sum=0;L.forEach(function(j){sum+=cost(j);wl(j).forEach(function(w){(g[w]=g[w]||[]).push(j)})});
-  var t='📊 สรุปงานช่าง '+mLabel(m)+'\nรวม '+L.length+' งาน · '+money(sum)+' บาท\n';
+  var t='📊 สรุปงานช่าง '+mLabel(m)+'\nรวม '+L.length+' งาน\n';
   Object.keys(g).sort().forEach(function(w){
     var rows=g[w].slice().sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))}),c=0,mi=0;
     rows.forEach(function(j){c+=share(j);mi+=dur(j)});
-    t+='\n👨‍🔧 '+w+' — '+rows.length+' งาน'+(mi?' · '+hm(mi):'')+' · '+money(c)+' บาท\n';
+    t+='\n👨‍🔧 '+w+' — '+rows.length+' งาน'+(mi?' · '+hm(mi):'')+'\n';
     rows.forEach(function(j){t+='• '+j.date.slice(8)+'/'+j.date.slice(5,7)+(j.start?' '+j.start+(j.end?'-'+j.end:''):'')+' '+j.customer+'\n'});
   });
   return t.trim();
@@ -979,17 +967,18 @@ document.addEventListener('click',function(e){
 });
 
 
-function clearForm(){['workerName','customerName','placeSearch','jobCost','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});$('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();wkSet(myName());placeInit()}
+function clearForm(){['workerName','customerName','placeSearch','jobDetails','timeStart','timeEnd'].forEach(function(i){$(i).value=''});$('jobStatus').selectedIndex=0;$('jobType').selectedIndex=0;$('jobDate').value=today();wkSet(myName());placeInit()}
 
 
 /* ===== v9: แก้ไขรายการ ===== */
 var editId=null;
 function editUI(){var on=editId!=null;$('saveBtn').textContent=on?'💾 บันทึกการแก้ไข':'💾 บันทึกข้อมูลลงระบบ';$('cancelEdit').style.display=on?'block':'none'}
+function hhmm(v){var m=String(v==null?'':v).match(/^\s*(\d{1,2}):(\d{2})/);return m?('0'+m[1]).slice(-2)+':'+m[2]:''}
 function startEdit(j){setTab('add');
   editId=j.id;
-  $('jobDate').value=j.date||today();wkSet(j.worker||'');placeSetEdit(j.customer||'');
-  $('jobCost').value=j.cost||'';$('jobStatus').value=j.status;$('jobDetails').value=j.details||'';
-  $('timeStart').value=j.start||'';$('timeEnd').value=j.end||'';$('jobType').value=j.type||'';
+  $('jobDate').value=j.date||today();wkSet(j.worker||'');try{placeSetEdit(j.customer||'')}catch(e){}
+  $('jobStatus').value=j.status;$('jobDetails').value=j.details||'';
+  $('timeStart').value=hhmm(j.start);$('timeEnd').value=hhmm(j.end);$('jobType').value=j.type||'';
   editUI();try{$('jobForm').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
   toast('✏️ กำลังแก้ไขรายการ แก้ไขแล้วกด "บันทึกการแก้ไข"');
 }
@@ -1025,8 +1014,8 @@ function printReport(){
   if(!m){var ks=jobs.map(mKey).filter(Boolean).sort();m=ks[ks.length-1]||''}
   var L=jobs.filter(function(j){return m&&mKey(j)===m}).sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))});
   if(!L.length){toast('ไม่มีข้อมูลเดือนนี้');return}
-  var sum=L.reduce(function(a,j){return a+cost(j)},0),rows=wrows(L).map(function(r){var j=r.j;return '<tr><td>'+esc(j.date)+'</td><td>'+esc(tTxt(j))+'</td><td>'+esc(r.w)+'</td><td>'+esc(placeFix(j.customer))+'</td><td>'+esc(j.type||'-')+'</td><td>'+esc(j.details)+'</td><td style="text-align:right">'+money(r.c)+'</td><td>'+esc(j.status)+'</td></tr>'}).join('');
-  var html='<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายงานงานช่าง '+esc(mLabel(m))+'</title><style>body{font-family:Sarabun,Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px;vertical-align:top}th{background:#eee}</style></head><body><h2>รายงานงานช่าง '+esc(mLabel(m))+'</h2><p>รวม '+L.length+' งาน · ค่าบริการรวม '+money(sum)+' บาท</p><table><thead><tr><th>วันที่</th><th>เวลา</th><th>ช่าง</th><th>สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th>ค่าบริการ</th><th>สถานะ</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
+  var sum=L.reduce(function(a,j){return a+cost(j)},0),rows=wrows(L).map(function(r){var j=r.j;return '<tr><td>'+esc(j.date)+'</td><td>'+esc(tTxt(j))+'</td><td>'+esc(r.w)+'</td><td>'+esc(placeFix(j.customer))+'</td><td>'+esc(j.type||'-')+'</td><td>'+esc(j.details)+'</td><td>'+esc(j.status)+'</td></tr>'}).join('');
+  var html='<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>รายงานงานช่าง '+esc(mLabel(m))+'</title><style>body{font-family:Sarabun,Tahoma,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #999;padding:6px;vertical-align:top}th{background:#eee}</style></head><body><h2>รายงานงานช่าง '+esc(mLabel(m))+'</h2><p>รวม '+L.length+' งาน</p><table><thead><tr><th>วันที่</th><th>เวลา</th><th>ช่าง</th><th>สถานที่</th><th>ประเภท</th><th>รายละเอียด</th><th>สถานะ</th></tr></thead><tbody>'+rows+'</tbody></table></body></html>';
   var w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ ให้อนุญาตป๊อปอัปก่อน');return}
   w.document.write(html);w.document.close();setTimeout(function(){w.focus();w.print()},400);
 }
@@ -1063,7 +1052,7 @@ function rank(jobs){
   var c={},r={},n0=0,mx=1;
   L.forEach(function(j){var k=tInfo(j.type)?j.type:'';c[k]=(c[k]||0)+1;r[k]=(r[k]||0)+cost(j);if(c[k]>mx)mx=c[k]});
   var keys=TYPES.map(function(t){return t.v}).concat(['']).filter(function(k){return c[k]});
-  tc.innerHTML=keys.map(function(k){var t=tInfo(k);return '<div class="row"><span class="nm" style="width:130px">'+(t?'<i class="ti tg-'+tK(t.v)+'">'+t.e+'</i> '+esc(t.v):'❔ ไม่ระบุ')+'</span><div class="tr"><div class="fl'+(t?' tf tf-'+tK(t.v):'')+'" style="width:'+(c[k]/mx*100)+'%;background:'+(t?t.c:'#94a3b8')+'"></div></div><span class="v" style="width:110px">'+c[k]+' งาน · '+money(r[k])+'</span></div>'}).join('');
+  tc.innerHTML=keys.map(function(k){var t=tInfo(k);return '<div class="row"><span class="nm" style="width:130px">'+(t?'<i class="ti tg-'+tK(t.v)+'">'+t.e+'</i> '+esc(t.v):'❔ ไม่ระบุ')+'</span><div class="tr"><div class="fl'+(t?' tf tf-'+tK(t.v):'')+'" style="width:'+(c[k]/mx*100)+'%;background:'+(t?t.c:'#94a3b8')+'"></div></div><span class="v" style="width:70px">'+c[k]+' งาน</span></div>'}).join('');
 }
 initTypes();
 
@@ -1098,9 +1087,9 @@ $('tbody').addEventListener('click',function(e){var b=e.target.closest('button[d
 // 7) ตัวเลข KPI นับขึ้น + ปุ่มลัด "/" ค้นหา
 var lastK={};
 function countUp(){
-  ['kTotal','kDone','kWait','kSum'].forEach(function(id){
+  ['kTotal','kDone','kWait'].forEach(function(id){
     var el=$(id),to=Number(String(el.textContent).replace(/,/g,''))||0,from=lastK[id]||0;lastK[id]=to;if(RM||from===to)return;
-    var t0=Date.now();(function st(){var k=Math.min(1,(Date.now()-t0)/600),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=id==='kSum'?money(v):v;if(k<1)requestAnimationFrame(st)})();
+    var t0=Date.now();(function st(){var k=Math.min(1,(Date.now()-t0)/600),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=v;if(k<1)requestAnimationFrame(st)})();
   });
 }
 document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('fSearch').focus();$('fSearch').scrollIntoView({behavior:'smooth',block:'center'})}});
@@ -1377,7 +1366,7 @@ $('placeRecent').addEventListener('click',function(e){var b=e.target.closest('bu
 var _wd=wkDraw;wkDraw=function(){_wd();placeRecent()};
 function placeSetEdit(v){
   $('placeSearch').value='';placeInit(v);var s=$('customerName');
-  if(v&&placeList().indexOf(v)<0){var o=document.createElement('option');o.value=v;o.textContent='⚠️ '+v+' (ชื่อเดิม — ต้องเลือกสถานที่ใหม่ให้ตรงลิสต์)';s.insertBefore(o,s.options[1]||null);s.value=v}
+  if(v&&placeList().indexOf(v)<0){var o=document.createElement('option');o.value=v;o.textContent='⚠️ '+v+' (ชื่อเดิม — ต้องเลือกสถานที่ใหม่ให้ตรงลิสต์)';s.insertBefore(o,s.options[0].nextSibling);s.value=v}
 }
 function placeAdd(){
   var nm=$('placeNew').value.replace(/\s+/g,' ').trim();if(!nm){toast('⚠️ พิมพ์ชื่อสถานที่ก่อน');return}
@@ -1450,14 +1439,14 @@ function placeDash(){
   var B=placeAgg(L),ks=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n}),mx=Math.max(1,B[ks[0]].n);
   el.innerHTML=ks.map(function(k,i){var b=B[k],pk=Object.keys(b.pl).sort(function(x,y){return b.pl[y].n-b.pl[x].n});
     return '<details class="bd"><summary class="row"><span class="nm" style="width:150px" title="'+esc(k)+'">🏢 '+esc(k)+'</span><div class="tr"><div class="fl" style="width:'+(b.n/mx*100)+'%;background:'+COL[i%COL.length]+'"></div></div><span class="v" style="width:70px">'+b.n+' งาน</span></summary>'
-     +'<div class="bdt" style="padding-left:14px">รวม '+b.n+' งาน · ค่าบริการ '+money(b.cost)+' บาท'+(b.min?' · ⏱️ '+hm(b.min):'')+'</div><div class="bdl">'+pk.map(function(c){var x=b.pl[c];return '<div><span>'+esc(c)+'</span><span>'+x.n+' ครั้ง · '+money(x.cost)+' บาท'+(x.min?' · '+hm(x.min):'')+'</span></div>'}).join('')+'</div></details>'}).join('');
+     +'<div class="bdt" style="padding-left:14px">รวม '+b.n+' งาน'+(b.min?' · ⏱️ '+hm(b.min):'')+'</div><div class="bdl">'+pk.map(function(c){var x=b.pl[c];return '<div><span>'+esc(c)+'</span><span>'+x.n+' ครั้ง'+(x.min?' · '+hm(x.min):'')+'</span></div>'}).join('')+'</div></details>'}).join('');
 }
 function placeSheet(jobs){
   var B=placeAgg(jobs),ks=Object.keys(B).sort(function(a,b){return B[b].n-B[a].n}),rows=[],tn=0,tc=0,tm=0;
-  ks.forEach(function(k){var b=B[k];Object.keys(b.pl).sort(function(x,y){return b.pl[y].n-b.pl[x].n}).forEach(function(c){var x=b.pl[c];rows.push([k,c,x.n,x.cost,Math.round(x.min/60*100)/100])});
-    rows.push([k,'▶ รวมทั้งกลุ่ม',b.n,b.cost,Math.round(b.min/60*100)/100]);tn+=b.n;tc+=b.cost;tm+=b.min});
-  rows.push(['ทั้งหมด','รวมทุกสถานที่',tn,tc,Math.round(tm/60*100)/100]);
-  return {name:'สรุปตามสถานที่',head:['แบรนด์/กลุ่ม','สถานที่','จำนวนงาน','ค่าบริการรวม (บาท)','เวลารวม (ชม.)'],rows:rows,hStyle:[1,1,1,1,1],cStyle:[0,4,6,5,5],maxW:[24,46,12,20,16]};
+  ks.forEach(function(k){var b=B[k];Object.keys(b.pl).sort(function(x,y){return b.pl[y].n-b.pl[x].n}).forEach(function(c){var x=b.pl[c];rows.push([k,c,x.n,Math.round(x.min/60*100)/100])});
+    rows.push([k,'▶ รวมทั้งกลุ่ม',b.n,Math.round(b.min/60*100)/100]);tn+=b.n;tm+=b.min});
+  rows.push(['ทั้งหมด','รวมทุกสถานที่',tn,Math.round(tm/60*100)/100]);
+  return {name:'สรุปตามสถานที่',head:['แบรนด์/กลุ่ม','สถานที่','จำนวนงาน','เวลารวม (ชม.)'],rows:rows,hStyle:[1,1,1,1],cStyle:[0,4,6,5],maxW:[24,46,12,16]};
 }
 /* --- ผู้ดูแล: จัดการสถานที่ที่เพิ่มเอง --- */
 function admRender(){
