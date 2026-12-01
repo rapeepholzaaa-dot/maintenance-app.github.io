@@ -501,7 +501,7 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
       <div class="fg"><label for="workerName">ชื่อช่างผู้ดำเนินการ <span class="sub">(งานเดียวมีได้หลายคน)</span></label><div class="chips" id="wChips"></div><div class="wrow"><input type="text" id="workerName" list="workerList" placeholder="พิมพ์ชื่อช่าง แล้วกด Enter เพื่อเพิ่มคนถัดไป"><button class="b-sm b-gray" id="wAdd" type="button">➕ เพิ่มช่าง</button></div><datalist id="workerList"></datalist></div>
     </div>
     <div class="grid">
-      <div class="fg" style="grid-column:1/-1"><label for="placeSearch">ชื่อลูกค้า / สถานที่</label><div id="placeRecent" class="plc-recent" style="display:none"></div><input type="search" id="placeSearch" autocomplete="off" placeholder="🔍 พิมพ์ค้นหาสถานที่ เช่น ทองหล่อ / BTB / Roast"><div id="placeSug" class="plc-sug" role="listbox"></div><select id="customerName"></select><small id="placeCount" style="color:var(--muted)"></small>
+      <div class="fg" style="grid-column:1/-1"><label for="placeSearch">ชื่อลูกค้า / สถานที่</label><div id="placeRecent" class="plc-recent" style="display:none"></div><input type="search" id="placeSearch" autocomplete="off" placeholder="🔍 พิมพ์ค้นหาสถานที่ เช่น ทองหล่อ / BTB / Roast"><div id="placeSug" class="plc-sug" role="listbox"></div><input type="hidden" id="customerName"><small id="placeCount" style="color:var(--muted)"></small>
         <div class="plc-tools"><button class="b-sm b-gray" id="placeAddBtn" type="button">➕ เพิ่มสถานที่ใหม่ (ไม่มีในรายการ)</button></div>
         <div class="plc-add" id="placeAddRow" style="display:none"><input type="text" id="placeNew" maxlength="60" placeholder="พิมพ์ชื่อสถานที่ใหม่ที่ไม่มีในรายการ"><button class="b-sm b-ok" id="placeAddOk" type="button">ยืนยันเพิ่ม</button></div></div>
     </div>
@@ -573,6 +573,14 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 #placeAdm .pr{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;margin:8px 0}#placeAdm .pr select{width:100%;margin:6px 0;font-size:15px}#placeAdm .ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .bd{border-bottom:1px solid rgba(128,128,128,.25);padding:2px 0}.bd summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;list-style:none}.bd summary::-webkit-details-marker{display:none}
 .bd summary .tr{flex:1;min-width:40px}.bdl{padding:2px 0 8px 14px;font-size:13px}.bdl div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.bdt{font-size:12px;color:var(--muted)}
+
+.mdet{margin:6px 0;border:1px solid var(--border);border-radius:14px;padding:2px 12px 8px;background:var(--soft)}
+.mdet>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;margin:6px 0;user-select:none}
+.mdet>summary::-webkit-details-marker{display:none}
+.mdet>summary::before{content:'▶';font-size:10px;color:var(--muted);transition:transform .15s}
+.mdet[open]>summary::before{transform:rotate(90deg)}
+.mdet>summary small{margin-left:auto;font-weight:600;color:var(--muted);font-size:12.5px}
+.mdet .mnow{font-style:normal;font-size:11px;background:var(--p);color:#fff;border-radius:999px;padding:1px 8px}
 </style>
 <div id="openBox" style="display:none"><div class="osheet"><div class="ohead"><h2>⏳ งานค้างทั้งหมด <span id="openCnt"></span></h2><button type="button" id="openClose" class="b-gray" aria-label="ปิด">✕</button></div><div id="openList"></div></div></div>
 <div id="toast"></div><div id="undo"><span>🗑️ ลบรายการแล้ว</span><button id="undoBtn" type="button">↩ เลิกลบ</button></div><canvas id="fx"></canvas>
@@ -636,6 +644,7 @@ function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+
 
 function save(){
   var date=$('jobDate').value,w=wkGet(),c=$('customerName').value.trim(),d=$('jobDetails').value.trim();
+  if(date&&w&&d&&!c){toast('⚠️ กรุณาเลือกสถานที่จากรายการที่เด้งขึ้นมา (ถ้าไม่มี กด "เพิ่มสถานที่ใหม่" ก่อน)');$('placeSearch').focus();return}
   if(!date||!w||!c||!d){toast('⚠️ กรุณากรอกข้อมูลให้ครบ');return}
   var pc=placeCanon(c);if(!pc){toast('⚠️ สถานที่ต้องเลือกจากรายการเท่านั้น (ถ้าไม่มี กด "เพิ่มสถานที่ใหม่" ก่อน)');return}c=pc;
   var ts=$('timeStart').value,te=$('timeEnd').value;
@@ -708,18 +717,22 @@ function render(){
   rank(jobs);
 }
 
+var MOPEN={};
 function charts(jobs,months,workers,done){
   var sw=$('sumWorkers'),sc=$('statusChart');
   if(!jobs.length){var e='<div class="empty">ยังไม่มีข้อมูลงานในระบบ</div>';sw.innerHTML=e;sc.innerHTML=e;return}
   var data={},max=1;
   jobs.forEach(function(j){var k=mKey(j);if(!k)return;data[k]=data[k]||{};wl(j).forEach(function(w){data[k][w]=(data[k][w]||0)+1;if(data[k][w]>max)max=data[k][w]})});
   var h='';
-  months.forEach(function(k){
-    h+='<div class="mon">📅 '+esc(mLabel(k))+'</div>';
+  var curM=today().slice(0,7);
+  months.forEach(function(k,i){
+    var tot=0,inner='';
     Object.keys(data[k]||{}).sort().forEach(function(w){
-      var n=data[k][w],ci=workers.indexOf(w)%COL.length;if(ci<0)ci=0;
-      h+='<div class="row"><span class="nm" title="'+esc(w)+'">👨‍🔧 '+esc(w)+'</span><div class="tr"><div class="fl" style="width:'+(n/max*100)+'%;background:'+wColor(w)+'"></div></div><span class="v">'+n+' งาน</span></div>';
+      var n=data[k][w];tot+=n;
+      inner+='<div class="row"><span class="nm" title="'+esc(w)+'">👨‍🔧 '+esc(w)+'</span><div class="tr"><div class="fl" style="width:'+(n/max*100)+'%;background:'+wColor(w)+'"></div></div><span class="v">'+n+' งาน</span></div>';
     });
+    var open=MOPEN.hasOwnProperty(k)?MOPEN[k]:(k===curM||(i===0&&months.indexOf(curM)<0));
+    h+='<details class="mdet" data-m="'+esc(k)+'"'+(open?' open':'')+'><summary class="mon">📅 '+esc(mLabel(k))+(k===curM?' <em class="mnow">เดือนนี้</em>':'')+'<small>'+tot+' งาน</small></summary>'+inner+'</details>';
   });
   sw.innerHTML=h||'<div class="empty">ไม่มีข้อมูลวันที่</div>';
 
@@ -727,6 +740,7 @@ function charts(jobs,months,workers,done){
   sc.innerHTML='<div class="donutbox"><div class="donut" style="background:conic-gradient(var(--ok) 0 '+pct+'%,var(--warn) '+pct+'% 100%)"><div>'+pct+'%<br><small style="font-size:11px;color:var(--muted)">เสร็จสิ้น</small></div></div><div class="legend"><span><i class="dot" style="background:var(--ok)"></i>เสร็จ '+done+'</span><span><i class="dot" style="background:var(--warn)"></i>ค้าง '+(jobs.length-done)+'</span></div></div>';
 }
 
+$('sumWorkers').addEventListener('click',function(e){var sm=e.target.closest('summary');if(!sm)return;var d=sm.parentNode;setTimeout(function(){MOPEN[d.getAttribute('data-m')]=d.open},0)});
 function filtered(jobs){
   var q=$('fSearch').value.trim().toLowerCase(),m=$('fMonth').value,w=$('fWorker').value,s=$('fStatus').value,t=$('fType').value,pf=$('fPlace')?$('fPlace').value:'';
   return jobs.filter(function(j){
@@ -1009,7 +1023,7 @@ $('alerts').addEventListener('click',function(e){
   if(e.target.id==='alStale'){$('fStatus').value='__stale';table(getJobs());try{$('tbody').scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
   else if(e.target.id==='alBackup'){backup();extras(getJobs())}
 });
-['input','change'].forEach(function(ev){$('fMonth').addEventListener(ev,function(){extras(getJobs());rank(getJobs())})});
+['input','change'].forEach(function(ev){$('fMonth').addEventListener(ev,function(){extras(getJobs());rank(getJobs());placeDash()})});
 function printReport(){
   var jobs=getJobs(),m=$('fMonth').value;
   if(!m){var ks=jobs.map(mKey).filter(Boolean).sort();m=ks[ks.length-1]||''}
@@ -1348,35 +1362,38 @@ function placeMatch(old){
   return null;
 }
 function placeFix(c){c=String(c==null?'':c);if(isExact(c))return c;var m=placeMatch(c);return (m&&m.t!=='fuzzy')?m.p:c}
-function pHit(p,q){if(!q)return true;var hay=pNorm(p+' '+(PLACE_HINT[p]||'')+' '+pCode(p)+' '+brandOf(p));return String(q).toLowerCase().split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(pNorm(t))>=0})}
+function pHit(p,q){if(!q)return true;var hay=PIDX.m[p];if(hay==null)hay=pNorm(p+' '+(PLACE_HINT[p]||'')+' '+pCode(p)+' '+brandOf(p));return String(q).toLowerCase().split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(pNorm(t))>=0})}
 function placeOpts(sel,first,q,excl){
-  var h='<option value="">'+esc(first)+'</option>',ex=getExtras().filter(function(p){return p!==excl&&(p===sel||pHit(p,q))});
+  pIndex();var h='<option value="">'+esc(first)+'</option>',ex=getExtras().filter(function(p){return p!==excl&&(p===sel||pHit(p,q))});
   PLACE_GROUPS.forEach(function(g){var L=g.l.filter(function(p){return p!==excl&&(p===sel||pHit(p,q))});if(!L.length)return;h+='<optgroup label="'+esc(g.g)+'">'+L.map(function(p){return '<option value="'+esc(p)+'"'+(p===sel?' selected':'')+'>'+esc(p+(PLACE_HINT[p]?' ('+PLACE_HINT[p]+')':''))+'</option>'}).join('')+'</optgroup>'});
   if(ex.length)h+='<optgroup label="➕ สถานที่ที่เพิ่มเอง">'+ex.map(function(p){return '<option value="'+esc(p)+'"'+(p===sel?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</optgroup>';
   return h;
 }
-function placeInit(keep){var s=$('customerName'),q=($('placeSearch')||{}).value||'',cur=keep==null?s.value:keep;
-  s.innerHTML=placeOpts(cur,'— เลือกชื่อลูกค้า / สถานที่ จากรายการ —',q);if(cur&&placeList().indexOf(cur)>=0)s.value=cur;else s.value='';
-  var c=$('placeCount');if(c){var n=placeList().filter(function(p){return pHit(p,q)}).length;c.textContent=q.trim()?(n?'พบ '+n+' แห่ง':'ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่'):''}if(!q.trim())placeSugHide()}
-$('placeSearch').addEventListener('input',function(){var ms=placeList().filter(function(p){return pHit(p,$('placeSearch').value)});placeInit(ms.length===1?ms[0]:null);if(ms.length===1)$('customerName').value=ms[0]});
+var PIDX={k:null,m:{}};
+function pIndex(){var ex=getExtras(),k=ex.join('\u0001');if(PIDX.k===k)return PIDX.m;var m={};MASTER.concat(ex).forEach(function(p){m[p]=pNorm(p+' '+(PLACE_HINT[p]||'')+' '+pCode(p)+' '+brandOf(p))});PIDX.k=k;PIDX.m=m;return m}
+function placeStatus(){var c=$('placeCount');if(!c)return;var t=$('placeSearch').value.trim(),v=$('customerName').value;
+  if(v)c.textContent='✅ เลือกแล้ว: '+v;
+  else if(t)c.textContent=placeList().some(function(p){return pHit(p,t)})?'👆 กรุณาแตะเลือกสถานที่จากรายการที่แสดง (เลือกได้เฉพาะในรายการ)':'ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่';
+  else c.textContent=''}
+function placeSet(p){$('placeSearch').value=p;$('customerName').value=p;placeSugHide();placeStatus()}
+function placeInit(keep){pIndex();var s=$('customerName'),cur=keep==null?s.value:keep;s.value=(cur&&placeList().indexOf(cur)>=0)?cur:'';placeStatus();if(!$('placeSearch').value.trim())placeSugHide()}
+$('placeSearch').addEventListener('input',function(){$('customerName').value=placeCanon(this.value);pIndex();placeSugShow();placeStatus()});
 var SUG=[],SUGI=-1;
 function placeSugHide(){var el=$('placeSug');if(el){el.style.display='none';el.innerHTML=''}SUG=[];SUGI=-1}
 function placeSugShow(){
   var q=$('placeSearch').value.trim(),el=$('placeSug');if(!el)return;
   if(!q){placeSugHide();return}
   var grp={};PLACE_GROUPS.forEach(function(g){g.l.forEach(function(p){grp[p]=g.g})});
-  var ql=q.toLowerCase();
+  pIndex();var ql=q.toLowerCase();
   SUG=placeList().filter(function(p){return pHit(p,q)}).sort(function(a,b){return (a.toLowerCase().indexOf(ql)===0?0:1)-(b.toLowerCase().indexOf(ql)===0?0:1)}).slice(0,40);
   SUGI=-1;
   el.innerHTML=SUG.length?SUG.map(function(p,i){return '<button type="button" class="it" role="option" data-i="'+i+'"><span>'+esc(p+(PLACE_HINT[p]?' ('+PLACE_HINT[p]+')':''))+'</span><small>'+esc(grp[p]||'➕ เพิ่มเอง')+'</small></button>'}).join(''):'<div class="no">ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่ ด้านล่าง</div>';
   el.style.display='block';
 }
 function placePick(p){
-  $('placeSearch').value=p;placeInit(p);$('customerName').value=p;placeSugHide();
-  var c=$('placeCount');if(c)c.textContent='✅ เลือกแล้ว: '+p;
+  placeSet(p);
 }
 function placeSugMark(){var b=$('placeSug').querySelectorAll('.it');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',i===SUGI);if(b[SUGI])b[SUGI].scrollIntoView({block:'nearest'})}
-$('placeSearch').addEventListener('input',placeSugShow);
 $('placeSearch').addEventListener('focus',function(){if(this.value.trim()&&$('customerName').value!==this.value.trim())placeSugShow()});
 $('placeSearch').addEventListener('keydown',function(e){
   if(e.key==='ArrowDown'&&SUG.length){e.preventDefault();SUGI=Math.min(SUGI+1,SUG.length-1);placeSugMark()}
@@ -1390,19 +1407,20 @@ var PREC=[];
 function placeRecent(){var el=$('placeRecent');if(!el)return;el.innerHTML='';PREC=[];return;var who=WK.length?WK.slice():(myName()?[myName()]:[]);PREC=[];if(!who.length){el.innerHTML='';return}
   var seen={};getJobs().slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.id-a.id)}).forEach(function(j){if(PREC.length>=5)return;var c=String(j.customer||'');if(!c||seen[c]||!isExact(c))return;if(!wl(j).some(function(w){return who.indexOf(w)>=0}))return;seen[c]=1;PREC.push(c)});
   el.innerHTML=PREC.length?PREC.map(function(c,i){return '<button type="button" class="b-sm b-gray" data-pr="'+i+'">'+esc(c)+'</button>'}).join(''):''}
-$('placeRecent').addEventListener('click',function(e){var b=e.target.closest('button[data-pr]');if(!b)return;var c=PREC[Number(b.getAttribute('data-pr'))];if(!c)return;$('placeSearch').value='';placeInit(c);$('customerName').value=c});
+$('placeRecent').addEventListener('click',function(e){var b=e.target.closest('button[data-pr]');if(!b)return;var c=PREC[Number(b.getAttribute('data-pr'))];if(!c)return;placeSet(c)});
 var _wd=wkDraw;wkDraw=function(){_wd();placeRecent()};
 function placeSetEdit(v){
-  $('placeSearch').value='';placeInit(v);var s=$('customerName');
-  if(v&&placeList().indexOf(v)<0){var o=document.createElement('option');o.value=v;o.textContent='⚠️ '+v+' (ชื่อเดิม — ต้องเลือกสถานที่ใหม่ให้ตรงลิสต์)';s.insertBefore(o,s.options[0].nextSibling);s.value=v}
+  if(v&&placeList().indexOf(v)>=0){placeSet(v);return}
+  $('placeSearch').value=v||'';$('customerName').value='';placeSugHide();
+  var c=$('placeCount');if(c)c.textContent=v?'⚠️ ชื่อเดิม "'+v+'" ไม่อยู่ในลิสต์ — พิมพ์ค้นหาแล้วเลือกสถานที่ที่ถูกต้องจากรายการ':'';
 }
 function placeAdd(){
   var nm=$('placeNew').value.replace(/\s+/g,' ').trim();if(!nm){toast('⚠️ พิมพ์ชื่อสถานที่ก่อน');return}
   var ex=placeCanon(nm);
-  if(ex){placeInit(ex);$('customerName').value=ex;$('placeNew').value='';$('placeAddRow').style.display='none';toast('มีสถานที่นี้อยู่ในรายการแล้ว เลือกให้แล้ว');return}
+  if(ex){placeSet(ex);$('placeNew').value='';$('placeAddRow').style.display='none';toast('มีสถานที่นี้อยู่ในรายการแล้ว เลือกให้แล้ว');return}
   if(!window.confirm('เพิ่มสถานที่ใหม่ "'+nm+'" เข้าลิสต์ ใช่หรือไม่?'))return;
   addPlaceRec(nm);
-  $('placeSearch').value='';placeInit(nm);$('customerName').value=nm;$('placeNew').value='';$('placeAddRow').style.display='none';toast('➕ เพิ่มสถานที่ใหม่แล้ว');
+  placeSet(nm);$('placeNew').value='';$('placeAddRow').style.display='none';toast('➕ เพิ่มสถานที่ใหม่แล้ว');
 }
 $('placeAddBtn').addEventListener('click',function(){var r=$('placeAddRow');r.style.display=r.style.display==='none'?'flex':'none';if(r.style.display!=='none')$('placeNew').focus()});
 $('placeAddOk').addEventListener('click',placeAdd);
