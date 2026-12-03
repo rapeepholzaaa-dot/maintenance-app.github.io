@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process and System Design Engineering Innovation·บันทึกงานช่าง (v31.1)</title>
+<title>Process and System Design Engineering Innovation·บันทึกงานช่าง (v31.2)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef2f8;--card:#fff;--text:#1f2a44;--muted:#6b7794;--border:#dde3ef;--p:#4f46e5;--p2:#06b6d4;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--line:#06c755;--soft:#f5f7fc;--bd2:#b8c1d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -1224,7 +1224,7 @@ var _render=render;render=function(){_render();var j=getJobs();countUp()};
 /* ===== v16: ซิงก์ข้อมูลกลาง (Google Sheets) ===== */
 var SYNC_URL='https://script.google.com/macros/s/AKfycbySXikLP35hM4_fqJ76MxdvQ_hM0gNBukzUDH4hDdDpjscUYK2n4YWwDExuZXe0YC8Q/exec', SYNC_PASS='12344321';   // ผู้ดูแลใส่ลิงก์ Web App และรหัสผ่านตรงนี้ได้ ช่างจะไม่ต้องตั้งค่าเอง
 var syncing=false,syncAgain=false,syncT=null,lastOk=0,memPend={};
-var APP_VER='v31.1',SYN={got:0,skip:0,err:'',at:0};
+var APP_VER='v31.2',SYN={got:0,skip:0,err:'',at:0},synFail=0;
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function myName(){try{return localStorage.getItem('myName')||''}catch(e){return ''}}
@@ -1260,10 +1260,10 @@ function diagShow(){
   jobs.forEach(function(j){var k=mKey(j)||'ไม่มีวันที่';mo[k]=(mo[k]||0)+1;wl(j).forEach(function(w){wk[w]=(wk[w]||0)+1})});
   var mk=Object.keys(mo).sort().reverse().map(function(k){return (k==='ไม่มีวันที่'?k:mLabel(k))+' '+mo[k]}).join(' · ')||'-';
   var wn=Object.keys(wk).sort(function(a,b){return wk[b]-wk[a]||a.localeCompare(b)}).map(function(w){return esc(w)+' '+wk[w]}).join(' · ')||'-';
-  var st=SYN.err?'❌ '+esc(SYN.err)+' ('+hh(SYN.at)+')':(lastOk?'✅ สำเร็จ '+hh(lastOk):'ยังไม่ได้ซิงก์ในรอบนี้');
+  var st=SYN.err?'❌ '+esc(errTxt(SYN.err))+' ('+hh(SYN.at)+')':(lastOk?'✅ สำเร็จ '+hh(lastOk):'ยังไม่ได้ซิงก์ในรอบนี้');
   var box='<div class="psum" style="border-color:var(--warn)">',w='';
   if(inLine)w+=box+'⚠️ เปิดอยู่ในเบราว์เซอร์ของ LINE ข้อมูลอาจไม่อัปเดตหรือหายได้ แนะนำให้เปิดด้วย Chrome / Safari แล้วเพิ่มไว้หน้าจอโฮม</div>';
-  if(SYN.err)w+=box+'⚠️ ซิงก์ครั้งล่าสุดไม่สำเร็จ งานในเครื่องนี้อาจไม่ครบ ลองกด "ซิงก์ใหม่ทั้งหมด" ด้านล่างเมื่อสัญญาณดี</div>';
+  if(SYN.err)w+=box+'⚠️ ซิงก์ครั้งล่าสุดไม่สำเร็จ งานในเครื่องนี้อาจไม่ครบ ระบบจะลองใหม่เอง ถ้ายังไม่สำเร็จเกิน 5 นาทีให้แจ้งผู้ดูแลระบบ</div>';
   if(SYN.skip)w+=box+'⚠️ มี '+SYN.skip+' รายการจากเซิร์ฟเวอร์ที่แอพข้าม เพราะไม่มี id หรือวันที่ (แจ้งผู้ดูแลระบบ)</div>';
   if(SYN.got&&all.length<SYN.got-SYN.skip)w+=box+'⚠️ ข้อมูลในเครื่องน้อยกว่าที่เซิร์ฟเวอร์ส่งมา แจ้งผู้ดูแลระบบ</div>';
   function row(a,b){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px"><span style="color:var(--muted)">'+a+'</span><b style="text-align:right">'+b+'</b></div>'}
@@ -1278,6 +1278,8 @@ function diagResync(){
   if(!confirm('ส่งงานทั้งหมดในเครื่องนี้ขึ้นเซิร์ฟเวอร์ แล้วดึงข้อมูลล่าสุดมารวมใหม่ (ไม่มีการลบข้อมูล) อาจใช้เวลาสักครู่ ทำต่อไหม?'))return;
   var a=getAll(),p=getPend();a.forEach(function(j){p[j.id]=1});setPend(p);sync(true);
 }
+function retrySoon(){synFail++;clearTimeout(syncT);syncT=setTimeout(function(){sync(false)},Math.min(300000,10000*Math.pow(2,synFail-1))+Math.random()*5000)}
+function errTxt(e){var m={busy:'เซิร์ฟเวอร์กำลังยุ่ง (มีคนซิงก์พร้อมกัน) ระบบจะลองใหม่เอง',locked:'เซิร์ฟเวอร์ล็อกชั่วคราว (มีเครื่องใส่รหัสผิดหลายครั้ง)',auth:'รหัสผ่านซิงก์ไม่ถูกต้อง','not-configured':'เซิร์ฟเวอร์ยังไม่ตั้งรหัส PIN','too-many':'ส่งงานมากเกินไปในครั้งเดียว',error:'เซิร์ฟเวอร์ผิดพลาด'};return m[e]||e}
 function schedSync(){clearTimeout(syncT);syncT=setTimeout(function(){sync(false)},1500)}
 function openCfg(){var c=cfg();$('cfgUrl').value=c.url;$('cfgPass').value=c.pass;$('cfgBox').style.display='flex'}
 function closeCfg(){$('cfgBox').style.display='none'}
@@ -1294,12 +1296,12 @@ function sync(manual){
   .then(function(r){return r.json()})
   .then(function(d){
     clearTimeout(to);syncing=false;
-    if(!d||!d.ok){SYN.err=String((d&&d.error)||'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ');SYN.at=Date.now();if(d&&d.error==='auth'){setSS('auth');toast('🔒 รหัสผ่านซิงก์ไม่ถูกต้อง')}else{setSS('err');if(manual)toast('⚠️ เซิร์ฟเวอร์ตอบกลับผิดพลาด')}return}
-    var ch=merge(d.jobs||[]);lastOk=Date.now();SYN.err='';SYN.at=lastOk;setSS('ok');if(ch)render();
+    if(!d||!d.ok){SYN.err=String((d&&d.error)||'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ');SYN.at=Date.now();if(d&&d.error==='auth'){setSS('auth');toast('🔒 รหัสผ่านซิงก์ไม่ถูกต้อง')}else{setSS('err');retrySoon();if(manual)toast('⚠️ เซิร์ฟเวอร์ตอบกลับผิดพลาด')}return}
+    var ch=merge(d.jobs||[]);lastOk=Date.now();SYN.err='';SYN.at=lastOk;synFail=0;setSS('ok');if(ch)render();
     if(manual)toast('☁️ ซิงก์เรียบร้อย');
     if(syncAgain){syncAgain=false;schedSync()}
   })
-  .catch(function(e){clearTimeout(to);syncing=false;SYN.err=!navigator.onLine?'ออฟไลน์':((e&&e.name==='AbortError')?'หมดเวลา (เกิน 60 วินาที)':String((e&&e.message)||'เชื่อมต่อไม่สำเร็จ'));SYN.at=Date.now();setSS(navigator.onLine?'err':'offline');if(manual)toast('⚠️ ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง')});
+  .catch(function(e){clearTimeout(to);syncing=false;SYN.err=!navigator.onLine?'ออฟไลน์':((e&&e.name==='AbortError')?'หมดเวลา (เกิน 60 วินาที)':String((e&&e.message)||'เชื่อมต่อไม่สำเร็จ'));SYN.at=Date.now();setSS(navigator.onLine?'err':'offline');if(navigator.onLine)retrySoon();if(manual)toast('⚠️ ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง')});
 }
 function initSync(){
   $('syncBtn').addEventListener('click',function(){sync(true)});
@@ -1319,7 +1321,7 @@ function initSync(){
   $('diagClose').addEventListener('click',function(){$('diagBox').style.display='none'});
   $('diagResync').addEventListener('click',diagResync);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)});
-  setInterval(function(){if(!document.hidden)sync(false)},60000);
+  (function loop(){setTimeout(function(){if(!document.hidden)sync(false);loop()},50000+Math.random()*20000)})();
   setSS('off');sync(false);
 }
 
