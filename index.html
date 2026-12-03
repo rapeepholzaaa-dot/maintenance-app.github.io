@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process and System Design Engineering Innovation·บันทึกงานช่าง (v31)</title>
+<title>Process and System Design Engineering Innovation·บันทึกงานช่าง (v31.1)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef2f8;--card:#fff;--text:#1f2a44;--muted:#6b7794;--border:#dde3ef;--p:#4f46e5;--p2:#06b6d4;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--line:#06c755;--soft:#f5f7fc;--bd2:#b8c1d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -525,7 +525,7 @@ tr.emp td{border:0;padding:0}
 <div class="wrap">
 <header>
   <div class="hd"><h1>🛠️ บันทึกงานช่าง</h1><p>Process and System Design Engineering Innovation</p></div>
-  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button" style="display:none">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงแจ้งเตือน: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><button id="placeBtn" type="button">🏢 จัดระเบียบชื่อสถานที่</button><button id="placeAdminBtn" type="button">🛠️ จัดการสถานที่ที่เพิ่มเอง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
+  <details class="menu" id="menu"><summary>⚙️ เมนู</summary><div class="mp"><button id="bgClear" type="button" style="display:none">🗑️ เอารูปออก</button><button id="themeBtn" type="button">🌓 โหมดสี</button><button id="botBtn" type="button" style="display:none">🤖 บอท: เปิด</button><button id="voiceBtn" type="button">🔊 เสียงแจ้งเตือน: เปิด</button><button id="syncBtn" type="button">☁️ ตั้งค่าซิงก์</button><button id="syncCfgBtn" type="button">⚙️ ตั้งค่าขั้นสูง</button><button id="diagBtn" type="button">🩺 ตรวจสอบเครื่อง / ซิงก์</button><button id="placeBtn" type="button">🏢 จัดระเบียบชื่อสถานที่</button><button id="placeAdminBtn" type="button">🛠️ จัดการสถานที่ที่เพิ่มเอง</button><input type="file" id="bgFile" accept="image/*" style="display:none"></div></details>
 </header>
 
 <nav class="tabs" id="tabs"><button type="button" data-go="list"><i>📋</i><span>รายการ</span></button><button type="button" data-go="add"><i>➕</i><span>เพิ่มงาน</span></button><button type="button" data-go="dash" class="on"><i>📊</i><span>แดชบอร์ด</span></button></nav>
@@ -605,6 +605,7 @@ tr.emp td{border:0;padding:0}
 </div>
 </div>
 <div id="cfgBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:460px;width:100%;margin:0"><h2>☁️ ตั้งค่าซิงก์ข้อมูลกลาง</h2><div class="fg"><label for="cfgUrl">ลิงก์ Web App (Apps Script)</label><input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="fg"><label for="cfgPass">รหัสผ่านแผนก</label><input type="password" id="cfgPass" autocomplete="off"></div><button class="b-main" id="cfgSave" type="button">💾 บันทึกและซิงก์</button><button class="b-gray" id="cfgCancel" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
+<div id="diagBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:33;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto"><div class="card" style="max-width:520px;width:100%;margin:auto"><h2>🩺 ตรวจสอบเครื่องและซิงก์</h2><div id="diagBody"></div><div class="tools" style="flex-direction:column"><button class="b-main" id="diagResync" type="button">🔁 ซิงก์ใหม่ทั้งหมด (ไม่ลบข้อมูล)</button><button class="b-gray" id="diagClose" type="button" style="width:100%">ปิด</button></div></div></div>
 <div id="placeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:31;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto"><div class="card" style="max-width:640px;width:100%;margin:auto"><h2>🏢 จัดระเบียบชื่อสถานที่ให้ตรงลิสต์</h2><div id="placeSum" style="margin-bottom:8px"></div><div id="placeRows"></div><button class="b-main" id="placeApply" type="button">✅ ยืนยันอัปเดตตามที่เลือก</button><button class="b-gray" id="placeClose" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
 <style>
 .plc-tools{margin-top:6px}.plc-add{display:flex;gap:6px;margin-top:6px;align-items:center}.plc-add input{flex:1;min-width:0;font-size:16px}
@@ -844,11 +845,17 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(b.getAttribute('data-es')==='add'){setTab('add');var w=$('workerName');if(w&&!w.value)try{w.focus({preventScroll:true})}catch(x){}}
   else{['fSearch','fWorker','fType','fPlace','fStatus'].forEach(function(id){var el=$(id);if(el)el.value=''});var fm=$('fMonth');if(fm)fm.value='';table(getJobs())}
 });
+function fNote(info,base){
+  var a=[];if($('fSearch').value.trim())a.push('คำค้นหา');if($('fMonth').value)a.push('เดือน');if($('fWorker').value)a.push('ช่าง');if($('fStatus').value)a.push('สถานะ');if($('fType').value)a.push('ประเภท');if($('fPlace')&&$('fPlace').value)a.push('สถานที่');
+  var b=$('fClr');if(!b&&info&&info.parentNode){b=document.createElement('button');b.id='fClr';b.type='button';b.className='b-sm b-warn';b.textContent='ล้างตัวกรอง';b.setAttribute('data-es','clear');info.parentNode.insertBefore(b,info.nextSibling)}
+  if(b)b.style.display=a.length?'':'none';
+  return base+(a.length?' · 🔎 กรองตาม'+a.join('/'):'');
+}
 function table(jobs){
   var list=filtered(jobs).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||b.id-a.id});
   var fw=$('fWorker').value,rows=wrows(list).filter(function(r){return !fw||r.w===fw});
   var tb=$('tbody'),info=$('tblInfo');
-  if(!rows.length){var none=!(jobs&&jobs.length);tb.innerHTML='<tr class="emp"><td colspan="8">'+(none?ES_NONE:ES_FILTER)+'</td></tr>';if(info)info.textContent='0 รายการ';return}
+  if(!rows.length){var none=!(jobs&&jobs.length);tb.innerHTML='<tr class="emp"><td colspan="8">'+(none?ES_NONE:ES_FILTER)+'</td></tr>';if(info)info.textContent=fNote(info,'0 รายการ');return}
   var anyF=!!($('fSearch').value.trim()||fw||$('fStatus').value||$('fType').value),groups=[],gi={};
   rows.forEach(function(r){
     var d=r.j.date||'';
@@ -869,7 +876,7 @@ function table(jobs){
     h+='<tr class="mh'+(mo?' open':'')+'" data-m="'+esc(k)+'" tabindex="0" role="button" aria-expanded="'+mo+'"><td colspan="8"><div class="in"><span class="ar">▶</span>🗓️ '+esc(k?mLabel(k):'ไม่ระบุเดือน')+(k===curM?'<em class="mnow">เดือนนี้</em>':'')+'<span class="meta">'+(m.jobs?m.days+' วัน · '+m.jobs+' งาน · ✅ '+m.done+(m.wait?' · ⏳ '+m.wait:''):'ยังไม่มีงาน')+'</span></div></td></tr>';
     if(!gm[k].length){h+='<tr class="me'+mh+'" data-mk="'+esc(k)+'"><td colspan="8" class="empty">ยังไม่มีงานในเดือนนี้</td></tr>';return}
     gm[k].forEach(function(g,i){
-    var open=DOPEN.hasOwnProperty(g.d)?DOPEN[g.d]:(anyF||i<2),L=dLabel(g.d);
+    var open=DOPEN.hasOwnProperty(g.d)?DOPEN[g.d]:true,L=dLabel(g.d);
     h+='<tr class="dh'+(open?' open':'')+mh+'" data-mk="'+esc(k)+'" data-d="'+esc(g.d)+'" style="--dc:'+L.c+'" tabindex="0" role="button" aria-expanded="'+open+'"><td colspan="8"><div class="in"><span class="ar">▶</span>📅 '+esc(L.txt)+'<span class="meta">'+(g.done+g.wait)+' งาน · ✅ '+g.done+(g.wait?' · ⏳ '+g.wait:'')+'</span></div></td></tr>';
     g.rows.forEach(function(r){
       var j=r.j,ok=j.status===DONE,multi=r.n>1,tip=multi?' title="มีผลกับทั้งงาน (ทุกคนที่ทำร่วมกัน)"':'';
@@ -894,7 +901,7 @@ function table(jobs){
     });
   });
   tb.innerHTML=h;
-  if(info)info.textContent=groups.length+' วัน · '+list.length+' งาน';
+  if(info)info.textContent=fNote(info,groups.length+' วัน · '+list.length+' งาน');
 }
 $('tbody').addEventListener('click',function(e){
   var d=e.target.closest('.dt');if(d){d.classList.toggle('full');return}
@@ -1124,7 +1131,7 @@ function extras(jobs){
   $('insights').innerHTML=h;
 }
 $('alerts').addEventListener('click',function(e){
-  if(e.target.id==='alStale'){$('fStatus').value='__stale';table(getJobs());try{$('tbody').scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
+  if(e.target.id==='alStale'){$('fStatus').value='__stale';setTab('list');table(getJobs());try{$('tbody').scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
   else if(e.target.id==='alBackup'){backup();extras(getJobs())}
 });
 ['input','change'].forEach(function(ev){$('dMonth').addEventListener(ev,function(){extras(getJobs());rank(getJobs());placeDash()})});
@@ -1217,6 +1224,7 @@ var _render=render;render=function(){_render();var j=getJobs();countUp()};
 /* ===== v16: ซิงก์ข้อมูลกลาง (Google Sheets) ===== */
 var SYNC_URL='https://script.google.com/macros/s/AKfycbySXikLP35hM4_fqJ76MxdvQ_hM0gNBukzUDH4hDdDpjscUYK2n4YWwDExuZXe0YC8Q/exec', SYNC_PASS='12344321';   // ผู้ดูแลใส่ลิงก์ Web App และรหัสผ่านตรงนี้ได้ ช่างจะไม่ต้องตั้งค่าเอง
 var syncing=false,syncAgain=false,syncT=null,lastOk=0,memPend={};
+var APP_VER='v31.1',SYN={got:0,skip:0,err:'',at:0};
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function myName(){try{return localStorage.getItem('myName')||''}catch(e){return ''}}
@@ -1227,12 +1235,13 @@ function getPend(){var p=lsGet('syncPending',null);return (p&&typeof p==='object
 function setPend(p){memPend=p;lsSet('syncPending',p)}
 function legacyFix(){var all=getAll(),p=getPend(),ch=false;all.forEach(function(j){if(!j.updated){j.updated=(j.id<1e13?j.id:Date.now());p[j.id]=1;ch=true}});if(ch){putAll(all);setPend(p)}}
 function hh(ts){var d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())}
-function setSS(s){var b=$('syncBtn');if(!b)return;var n=Object.keys(getPend()).length,t={off:'☁️ ตั้งค่าซิงก์',busy:'🔄 กำลังซิงก์…',ok:'☁️ ซิงก์แล้ว '+hh(lastOk),offline:'📴 ออฟไลน์',err:'⚠️ ซิงก์ไม่สำเร็จ',auth:'🔒 รหัสไม่ถูกต้อง'}[s]||'☁️';b.textContent=t+((n&&s!=='off'&&s!=='busy')?' · รอส่ง '+n:'')}
+function setSS(s){var b=$('syncBtn');if(!b)return;var n=Object.keys(getPend()).length,t={off:'☁️ ตั้งค่าซิงก์',busy:'🔄 กำลังซิงก์…',ok:'☁️ ซิงก์แล้ว '+hh(lastOk),offline:'📴 ออฟไลน์',err:'⚠️ ซิงก์ไม่สำเร็จ',auth:'🔒 รหัสไม่ถูกต้อง'}[s]||'☁️';b.textContent=t+((n&&s!=='off'&&s!=='busy')?' · รอส่ง '+n:'');diagRefresh()}
 function merge(remote){
+  SYN.got=remote.length;SYN.skip=0;
   var all=getAll(),map={},p=getPend(),ch=false;
   all.forEach(function(j){map[j.id]=j});
   remote.forEach(function(r){
-    var id=Number(r.id);if(!id||(!r.date&&!r.deleted))return;
+    var id=Number(r.id);if(!id||(!r.date&&!r.deleted)){SYN.skip++;return}
     var ru=Number(r.updated)||0,e=map[id],k;
     var n={id:id,date:String(r.date||''),worker:String(r.worker||''),customer:String(r.customer||''),cost:String(Number(r.cost)||0),status:String(r.status||DONE),details:String(r.details||''),start:String(r.start||''),end:String(r.end||''),type:String(r.type||''),updated:ru};
     if(r.deleted)n.deleted=true;
@@ -1242,6 +1251,32 @@ function merge(remote){
   });
   if(ch)putAll(all);
   setPend(p);return ch;
+}
+function diagRefresh(){var b=$('diagBox');if(b&&b.style.display==='flex')diagShow()}
+function diagShow(){
+  var all=getAll(),jobs=getJobs(),pend=Object.keys(getPend()).length,ua=navigator.userAgent||'';
+  var inLine=/\bLine\//i.test(ua),dev=/iPhone|iPad|iPod/i.test(ua)?'iPhone / iPad':(/Android/i.test(ua)?'Android':'คอมพิวเตอร์ / อื่นๆ');
+  var wk={},mo={};
+  jobs.forEach(function(j){var k=mKey(j)||'ไม่มีวันที่';mo[k]=(mo[k]||0)+1;wl(j).forEach(function(w){wk[w]=(wk[w]||0)+1})});
+  var mk=Object.keys(mo).sort().reverse().map(function(k){return (k==='ไม่มีวันที่'?k:mLabel(k))+' '+mo[k]}).join(' · ')||'-';
+  var wn=Object.keys(wk).sort(function(a,b){return wk[b]-wk[a]||a.localeCompare(b)}).map(function(w){return esc(w)+' '+wk[w]}).join(' · ')||'-';
+  var st=SYN.err?'❌ '+esc(SYN.err)+' ('+hh(SYN.at)+')':(lastOk?'✅ สำเร็จ '+hh(lastOk):'ยังไม่ได้ซิงก์ในรอบนี้');
+  var box='<div class="psum" style="border-color:var(--warn)">',w='';
+  if(inLine)w+=box+'⚠️ เปิดอยู่ในเบราว์เซอร์ของ LINE ข้อมูลอาจไม่อัปเดตหรือหายได้ แนะนำให้เปิดด้วย Chrome / Safari แล้วเพิ่มไว้หน้าจอโฮม</div>';
+  if(SYN.err)w+=box+'⚠️ ซิงก์ครั้งล่าสุดไม่สำเร็จ งานในเครื่องนี้อาจไม่ครบ ลองกด "ซิงก์ใหม่ทั้งหมด" ด้านล่างเมื่อสัญญาณดี</div>';
+  if(SYN.skip)w+=box+'⚠️ มี '+SYN.skip+' รายการจากเซิร์ฟเวอร์ที่แอพข้าม เพราะไม่มี id หรือวันที่ (แจ้งผู้ดูแลระบบ)</div>';
+  if(SYN.got&&all.length<SYN.got-SYN.skip)w+=box+'⚠️ ข้อมูลในเครื่องน้อยกว่าที่เซิร์ฟเวอร์ส่งมา แจ้งผู้ดูแลระบบ</div>';
+  function row(a,b){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px"><span style="color:var(--muted)">'+a+'</span><b style="text-align:right">'+b+'</b></div>'}
+  function blk(a,b){return '<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:14px"><div style="color:var(--muted);margin-bottom:3px">'+a+'</div><div style="line-height:1.6">'+b+'</div></div>'}
+  $('diagBody').innerHTML=w+row('เวอร์ชันแอพ',APP_VER)+row('เครื่องนี้',dev+(inLine?' · เปิดใน LINE':''))
+    +row('งานในเครื่องนี้',jobs.length+' งาน')+row('เซิร์ฟเวอร์ส่งมา (รอบล่าสุด)',SYN.got?SYN.got+' รายการ':'-')
+    +row('รอส่งขึ้นเซิร์ฟเวอร์',pend+' รายการ')+row('ซิงก์ล่าสุด',st)+row('อินเทอร์เน็ต',navigator.onLine?'ออนไลน์':'ออฟไลน์')
+    +blk('จำนวนงานแยกตามเดือน',mk)+blk('จำนวนงานแยกตามช่าง (ใช้เทียบกับเครื่องอื่น)',wn);
+}
+function diagResync(){
+  if(!navigator.onLine){toast('📴 ไม่มีอินเทอร์เน็ต');return}
+  if(!confirm('ส่งงานทั้งหมดในเครื่องนี้ขึ้นเซิร์ฟเวอร์ แล้วดึงข้อมูลล่าสุดมารวมใหม่ (ไม่มีการลบข้อมูล) อาจใช้เวลาสักครู่ ทำต่อไหม?'))return;
+  var a=getAll(),p=getPend();a.forEach(function(j){p[j.id]=1});setPend(p);sync(true);
 }
 function schedSync(){clearTimeout(syncT);syncT=setTimeout(function(){sync(false)},1500)}
 function openCfg(){var c=cfg();$('cfgUrl').value=c.url;$('cfgPass').value=c.pass;$('cfgBox').style.display='flex'}
@@ -1254,17 +1289,17 @@ function sync(manual){
   syncing=true;setSS('busy');
   if(lsGet('syncUrlUsed','')!==c.url){var al=getAll(),pa=getPend();al.forEach(function(j){pa[j.id]=1});setPend(pa);lsSet('syncUrlUsed',c.url)}
   var p=getPend(),send=getAll().filter(function(j){return p[j.id]});
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},30000);
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},60000);
   fetch(c.url,{method:'POST',body:JSON.stringify({pass:c.pass,action:'sync',jobs:send}),signal:ctl?ctl.signal:undefined})
   .then(function(r){return r.json()})
   .then(function(d){
     clearTimeout(to);syncing=false;
-    if(!d||!d.ok){if(d&&d.error==='auth'){setSS('auth');toast('🔒 รหัสผ่านซิงก์ไม่ถูกต้อง')}else{setSS('err');if(manual)toast('⚠️ เซิร์ฟเวอร์ตอบกลับผิดพลาด')}return}
-    var ch=merge(d.jobs||[]);lastOk=Date.now();setSS('ok');if(ch)render();
+    if(!d||!d.ok){SYN.err=String((d&&d.error)||'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ');SYN.at=Date.now();if(d&&d.error==='auth'){setSS('auth');toast('🔒 รหัสผ่านซิงก์ไม่ถูกต้อง')}else{setSS('err');if(manual)toast('⚠️ เซิร์ฟเวอร์ตอบกลับผิดพลาด')}return}
+    var ch=merge(d.jobs||[]);lastOk=Date.now();SYN.err='';SYN.at=lastOk;setSS('ok');if(ch)render();
     if(manual)toast('☁️ ซิงก์เรียบร้อย');
     if(syncAgain){syncAgain=false;schedSync()}
   })
-  .catch(function(){clearTimeout(to);syncing=false;setSS(navigator.onLine?'err':'offline');if(manual)toast('⚠️ ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง')});
+  .catch(function(e){clearTimeout(to);syncing=false;SYN.err=!navigator.onLine?'ออฟไลน์':((e&&e.name==='AbortError')?'หมดเวลา (เกิน 60 วินาที)':String((e&&e.message)||'เชื่อมต่อไม่สำเร็จ'));SYN.at=Date.now();setSS(navigator.onLine?'err':'offline');if(manual)toast('⚠️ ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง')});
 }
 function initSync(){
   $('syncBtn').addEventListener('click',function(){sync(true)});
@@ -1278,6 +1313,11 @@ function initSync(){
   });
   window.addEventListener('online',function(){sync(false)});
   window.addEventListener('offline',function(){setSS('offline')});
+  var lastTry=0;function soon(){var n=Date.now();if(document.hidden||n-lastTry<15000)return;lastTry=n;sync(false)}
+  window.addEventListener('pageshow',soon);window.addEventListener('focus',soon);
+  $('diagBtn').addEventListener('click',function(){diagShow();$('diagBox').style.display='flex'});
+  $('diagClose').addEventListener('click',function(){$('diagBox').style.display='none'});
+  $('diagResync').addEventListener('click',diagResync);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)sync(false)});
   setInterval(function(){if(!document.hidden)sync(false)},60000);
   setSS('off');sync(false);
