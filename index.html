@@ -570,7 +570,9 @@ tr.jr.ao .acts{display:flex;justify-content:flex-end;margin-top:8px}
 </style>
 <div id="placeAdm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:32;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto"><div class="card" style="max-width:640px;width:100%;margin:auto"><h2>🛠️ จัดการสถานที่ที่เพิ่มเอง (ผู้ดูแล)</h2><div id="admSum" style="margin-bottom:8px;color:var(--muted)"></div><div id="admRows"></div><button class="b-gray" id="admClose" type="button" style="width:100%;margin-top:8px">ปิด</button></div></div>
 <style>
-.plc-sug{display:none;max-height:260px;overflow:auto;border:1.5px solid var(--p);border-radius:10px;background:var(--card);margin:0 0 8px;box-shadow:0 6px 18px rgba(0,0,0,.12)}#placeSug .it{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text);font-size:15px;font-weight:600;box-shadow:none;cursor:pointer}#placeSug .it:last-child{border-bottom:0}#placeSug .it:hover,#placeSug .it:active,#placeSug .it.on{background:var(--soft)}#placeSug .it small{font-weight:400;font-size:12px;color:var(--muted);white-space:nowrap}#placeSug .no{padding:11px 12px;font-size:14px;color:var(--muted)}
+.plc-sug{display:none;max-height:260px;overflow:auto;border:1.5px solid var(--p);border-radius:10px;background:var(--card);margin:0 0 8px;box-shadow:0 6px 18px rgba(0,0,0,.12)}#placeSug .it{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--text);font-size:15px;font-weight:600;box-shadow:none;cursor:pointer}#placeSug .it:last-child{border-bottom:0}#placeSug .it:hover,#placeSug .it:active,#placeSug .it.on{background:var(--soft)}#placeSug .it.dis,#placeSug .it.dis:hover,#placeSug .it.dis:active,#placeSug .it.dis.on{color:#dc2626;background:rgba(220,38,38,.08);cursor:not-allowed;text-decoration:line-through;opacity:.9}
+#placeSug .it.dis small{color:#dc2626;text-decoration:none;font-weight:700}
+#placeSug .it small{font-weight:400;font-size:12px;color:var(--muted);white-space:nowrap}#placeSug .no{padding:11px 12px;font-size:14px;color:var(--muted)}
 .plc-recent{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#placeSearch{margin-bottom:6px;font-size:16px}
 #placeAdm .pr{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;margin:8px 0}#placeAdm .pr select{width:100%;margin:6px 0;font-size:15px}#placeAdm .ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .bd{border-bottom:1px solid rgba(128,128,128,.25);padding:2px 0}.bd summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 0;list-style:none}.bd summary::-webkit-details-marker{display:none}
@@ -1375,6 +1377,7 @@ var PLACE_GROUPS=[
  {g:'☕ Roots Coffee',l:['Roots Coffee สาขา BTB (BTB)','Roots Coffee สาขาเซ็นทรัลเวิลด์ (CTW)','Roots Coffee สาขาประดิษฐ์มนูธรรม (111)','Roots Coffee สาขาราชเทวี (RTW)','Roots Coffee สาขาอารีย์ (ARI)','Roots Coffee สาขาเอ็มควอเทีย (BTE)','Roots Coffee สาขาลาซาล (SLS)','Roots Coffee สาขาสาทร (BCS)','Roots Coffee สาขาทองหล่อ (THL)','Roots Coffee สาขาสาแดง (SLD)']},
  {g:'🔥 Roastery / Roast / MONTY\'S',l:['Roastery Production Lasalle (CRL)','Roast สาขาทองหล่อ (RTL)','Roast สาขาเอ็มควอเทีย (REQ)','Roast สาขาเซ็นทรัลเวิลด์ (RCW)','Roast สาขาสาทร (RST)','MONTY\'S สาขาทองหล่อ (MTL)','MONTY\'S สาขาราชเทวี (MTR)','MONTY\'S สาขาสาทร (MTS)']}
 ];
+var CLOSED={'Roots Coffee สาขาเซ็นทรัลเวิลด์ (CTW)':'รื้อถอนแล้ว'};
 var PLACE_HINT={'Central Kitchen B1':'ครัวกลาง B1','Central Kitchen 2fl':'ครัวกลางชั้น 2','GAYA Rasterant':'ครัว GAYA'};
 var MASTER=[];PLACE_GROUPS.forEach(function(g){g.l.forEach(function(p){MASTER.push(p)})});
 function pNorm(s){return String(s==null?'':s).toLowerCase().replace(/[\s()\-_.,'’"\/\\]+/g,'')}
@@ -1397,7 +1400,7 @@ function brandOf(c){c=String(c==null?'':c);if(!c)return 'ไม่ระบุ�
     if(/^GAYA/i.test(c))return 'GAYA';if(/^B-Eat/i.test(c))return 'B-Eat';if(/^Central Kitchen|Kitchen Phase II/i.test(c))return 'ครัวกลาง / Kitchen';return 'อื่นๆ (BITEC)'}
   if(getExtras().indexOf(c)>=0)return 'สถานที่เพิ่มเอง';return 'ชื่อไม่ตรงลิสต์'}
 function isExact(c){return placeList().indexOf(c)>=0}
-function placeCanon(c){var n=pNorm(c),L=placeList();if(!n)return '';for(var i=0;i<L.length;i++)if(pNorm(L[i])===n)return L[i];return ''}
+function placeCanon(c){var n=pNorm(c),L=placeList();if(!n)return '';for(var i=0;i<L.length;i++)if(pNorm(L[i])===n&&!CLOSED[L[i]])return L[i];return ''}
 function bg2(s){var m={};for(var i=0;i<s.length-1;i++){var k=s.substr(i,2);m[k]=(m[k]||0)+1}return m}
 function dice(a,b){if(a.length<2||b.length<2)return a===b?1:0;var x=bg2(a),y=bg2(b),t=0,k;for(k in x)if(y[k])t+=Math.min(x[k],y[k]);return 2*t/(a.length+b.length-2)}
 function placeMatch(old){
@@ -1438,18 +1441,19 @@ function placeSugShow(){
   pIndex();var ql=q.toLowerCase();
   SUG=placeList().filter(function(p){return pHit(p,q)}).sort(function(a,b){return (a.toLowerCase().indexOf(ql)===0?0:1)-(b.toLowerCase().indexOf(ql)===0?0:1)}).slice(0,40);
   SUGI=-1;
-  el.innerHTML=SUG.length?SUG.map(function(p,i){return '<button type="button" class="it" role="option" data-i="'+i+'"><span>'+esc(p+(PLACE_HINT[p]?' ('+PLACE_HINT[p]+')':''))+'</span><small>'+esc(grp[p]||'➕ เพิ่มเอง')+'</small></button>'}).join(''):'<div class="no">ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่ ด้านล่าง</div>';
+  el.innerHTML=SUG.length?SUG.map(function(p,i){return CLOSED[p]?'<button type="button" class="it dis" role="option" aria-disabled="true" disabled data-i="'+i+'"><span>'+esc(p)+'</span><small>🚫 '+esc(CLOSED[p])+'</small></button>':'<button type="button" class="it" role="option" data-i="'+i+'"><span>'+esc(p+(PLACE_HINT[p]?' ('+PLACE_HINT[p]+')':''))+'</span><small>'+esc(grp[p]||'➕ เพิ่มเอง')+'</small></button>'}).join(''):'<div class="no">ไม่พบสถานที่นี้ — ถ้าเป็นที่ใหม่ กด ➕ เพิ่มสถานที่ใหม่ ด้านล่าง</div>';
   el.style.display='block';
 }
 function placePick(p){
+  if(CLOSED[p]){toast('🚫 สาขานี้รื้อถอนแล้ว เลือกไม่ได้');return}
   placeSet(p);
 }
 function placeSugMark(){var b=$('placeSug').querySelectorAll('.it');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',i===SUGI);if(b[SUGI])b[SUGI].scrollIntoView({block:'nearest'})}
 $('placeSearch').addEventListener('focus',function(){if(this.value.trim()&&$('customerName').value!==this.value.trim())placeSugShow()});
 $('placeSearch').addEventListener('keydown',function(e){
-  if(e.key==='ArrowDown'&&SUG.length){e.preventDefault();SUGI=Math.min(SUGI+1,SUG.length-1);placeSugMark()}
-  else if(e.key==='ArrowUp'&&SUG.length){e.preventDefault();SUGI=Math.max(SUGI-1,0);placeSugMark()}
-  else if(e.key==='Enter'){if(SUG.length){e.preventDefault();placePick(SUG[SUGI>=0?SUGI:0])}}
+  if(e.key==='ArrowDown'&&SUG.length){e.preventDefault();do{SUGI=Math.min(SUGI+1,SUG.length-1)}while(CLOSED[SUG[SUGI]]&&SUGI<SUG.length-1);placeSugMark()}
+  else if(e.key==='ArrowUp'&&SUG.length){e.preventDefault();do{SUGI=Math.max(SUGI-1,0)}while(CLOSED[SUG[SUGI]]&&SUGI>0);placeSugMark()}
+  else if(e.key==='Enter'){if(SUG.length){e.preventDefault();var pk=SUGI>=0?SUG[SUGI]:SUG.filter(function(x){return !CLOSED[x]})[0];if(pk)placePick(pk)}}
   else if(e.key==='Escape')placeSugHide();
 });
 $('placeSug').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var p=SUG[Number(b.getAttribute('data-i'))];if(p)placePick(p)});
