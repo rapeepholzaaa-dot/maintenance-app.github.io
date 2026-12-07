@@ -40,8 +40,9 @@ nav button.on{color:var(--p);font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>🛠️ บันทึกงานช่าง</h1><div><button id="st">…</button> <button id="gear">⚙️</button></div></header>
+<header><h1>🛠️ บันทึกงานช่าง <small id="ver" style="font-weight:400;font-size:12px;opacity:.8"></small></h1><div><button id="st">…</button> <button id="gear">⚙️</button></div></header>
 <main>
+ <div id="upd" class="card hide" style="background:#fff7ed;border-color:#fdba74"></div>
  <section id="p-form">
   <div class="card">
    <h2 id="formTitle" style="margin:0;font-size:18px">บันทึกงานใหม่</h2>
@@ -84,7 +85,7 @@ nav button.on{color:var(--p);font-weight:700}
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-var APP_VER='v5.0';
+var APP_VER='v5.1';
 var PLACE_GROUPS=[
  {g:'🍳 ครัว / ร้านอาหาร / อื่นๆ',l:['Central Kitchen B1','Central Kitchen 2fl','Banquet Kitchen Phase II','Chinese Kitchen Phase II','Bakery Kitchen Phase II','BB Pizza','Tongmon','Artisan','ตู้เสบียง','GAYA Rasterant','GAYA Tea Room','B-Eat Food','B-Eat Dessert','B-Eat Drink','B-Eat Café','Store Receiving','In-Terrace','Concordian School','BITEC LIVE']},
  {g:'🟢 Creation Lab',l:['Creation Lab Ekkamai (CLE)']},
@@ -279,6 +280,20 @@ $('cfgSave').onclick=function(){
   lss('syncCfg',{url:u,pass:pw});$('cfg').style.display='none';sync();
 };
 $('importOld').onclick=importOld;
+/* ===== เช็กเวอร์ชันใหม่ + เตือนเบราว์เซอร์ LINE ===== */
+function showUpd(h){var u=$('upd');u.innerHTML=h;u.classList.remove('hide')}
+function reloadNew(){location.href=location.pathname+'?r='+Date.now()}
+function checkVer(){
+  if(!navigator.onLine)return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var m=t.match(/var APP_VER='([^']+)'/);
+    if(m&&m[1]!==APP_VER)showUpd('🔄 มีแอพเวอร์ชันใหม่ ('+esc(m[1])+') <button class="btn" onclick="reloadNew()" style="margin-top:8px">อัปเดตเดี๋ยวนี้</button>');
+  }).catch(function(){});
+}
+$('ver').textContent=APP_VER;
+if(/\bLine\//i.test(navigator.userAgent||''))showUpd('⚠️ เปิดอยู่ในเบราว์เซอร์ของ LINE ข้อมูลอาจไม่อัปเดต แนะนำให้เปิดด้วย Chrome / Safari แล้วเพิ่มไว้หน้าจอโฮม');
+checkVer();setInterval(checkVer,300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkVer()});
 window.addEventListener('online',sync);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
 setInterval(function(){if(!document.hidden)sync()},60000);
