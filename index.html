@@ -48,6 +48,7 @@ nav button.on{color:var(--p);font-weight:700}
    <label>วันที่</label><input type="date" id="date">
    <label>ช่าง (หลายคนคั่นด้วย , )</label><input id="worker" list="wl" autocomplete="off"><datalist id="wl"></datalist>
    <label>สถานที่ / ลูกค้า (เลือกจากรายการ)</label><select id="place"></select>
+   <input id="placeNew" class="hide" placeholder="พิมพ์ชื่อสถานที่ใหม่" style="margin-top:8px">
    <label>ประเภทงาน</label><select id="type"></select>
    <label>สถานะ</label><select id="status"></select>
    <div class="row"><div><label>เริ่ม</label><input type="time" id="start"></div><div><label>เสร็จ</label><input type="time" id="end"></div></div>
@@ -143,28 +144,38 @@ function sync(){
 
 /* ===== ฟอร์ม ===== */
 function fillSelects(){
-  var h='<option value="">— เลือกสถานที่ —</option>';
-  PLACE_GROUPS.forEach(function(g){h+='<optgroup label="'+esc(g.g)+'">'+g.l.map(function(p){return'<option>'+esc(p)+'</option>'}).join('')+'</optgroup>'});
-  $('place').innerHTML=h;
   $('type').innerHTML=TYPES.map(function(t){return'<option value="'+esc(t.v)+'">'+esc(t.l)+'</option>'}).join('');
   $('status').innerHTML='<option>'+DONE+'</option><option>'+WIP+'</option>';
   $('fStatus').innerHTML='<option value="">ทุกสถานะ</option><option>'+DONE+'</option><option>'+WIP+'</option>';
 }
-function ensurePlace(v){ // ชื่อเดิมที่ไม่อยู่ในรายการ: คงไว้ตามเดิม ไม่แปลงเอง
-  var s=$('place');if(v&&!Array.prototype.some.call(s.options,function(o){return o.value===v}))s.insertAdjacentHTML('beforeend','<option>'+esc(v)+'</option>');
-  s.value=v||'';
+var MASTER=[];PLACE_GROUPS.forEach(function(g){g.l.forEach(function(p){MASTER.push(p)})});
+function pn(x){return String(x==null?'':x).toLowerCase().replace(/[\s()\-_.,]+/g,'')}
+function extras(){var k={},o={};MASTER.forEach(function(p){k[p]=1});view().forEach(function(j){var c=String(j.customer||'').trim();if(c&&!k[c])o[c]=1});return Object.keys(o).sort()}
+function fillPlaces(){ // รายการหลัก + สถานที่ที่ช่างเพิ่มเอง (ทุกคนเลือกใช้ซ้ำได้ ไม่ต้องพิมพ์ใหม่)
+  var s=$('place'),cur=s.value,h='<option value="">— เลือกสถานที่ —</option>',ex=extras();
+  PLACE_GROUPS.forEach(function(g){h+='<optgroup label="'+esc(g.g)+'">'+g.l.map(function(p){return'<option>'+esc(p)+'</option>'}).join('')+'</optgroup>'});
+  if(ex.length)h+='<optgroup label="📍 สถานที่ที่เพิ่มเอง">'+ex.map(function(p){return'<option>'+esc(p)+'</option>'}).join('')+'</optgroup>';
+  s.innerHTML=h+'<option value="__new__">➕ พิมพ์สถานที่ใหม่…</option>';s.value=cur;togglePlace();
 }
+function togglePlace(){$('placeNew').classList.toggle('hide',$('place').value!=='__new__')}
+function ensurePlace(v){fillPlaces();$('place').value=v||'';togglePlace()}
 function resetForm(){
-  editId=null;$('date').value=today();$('worker').value=ls('myName','');$('place').value='';$('type').value='ไฟฟ้า';$('status').value=DONE;
+  editId=null;$('date').value=today();$('worker').value=ls('myName','');$('place').value='';$('placeNew').value='';togglePlace();$('type').value='ไฟฟ้า';$('status').value=DONE;
   $('start').value='';$('end').value='';$('details').value='';
   $('formTitle').textContent='บันทึกงานใหม่';$('save').textContent='💾 บันทึกงาน';$('cancel').classList.add('hide');
 }
+function placeVal(){
+  var v=$('place').value;if(v!=='__new__')return v;
+  var t=$('placeNew').value.trim().replace(/\s+/g,' ');if(!t)return '';
+  var all=MASTER.concat(extras()),i;for(i=0;i<all.length;i++)if(pn(all[i])===pn(t))return all[i]; // ชื่อซ้ำกับที่มีอยู่ -> ใช้ชื่อเดิม
+  return t;
+}
 function saveJob(){
   var w=$('worker').value.split(/\s*[,،]\s*/).filter(Boolean).join(', ');
-  var j={id:editId||Date.now()*100+Math.floor(Math.random()*100),date:$('date').value,worker:w,customer:$('place').value,type:$('type').value,status:$('status').value,details:$('details').value.trim(),start:$('start').value,end:$('end').value};
+  var j={id:editId||Date.now()*100+Math.floor(Math.random()*100),date:$('date').value,worker:w,customer:placeVal(),type:$('type').value,status:$('status').value,details:$('details').value.trim(),start:$('start').value,end:$('end').value};
   if(!j.date)return toast('⚠️ เลือกวันที่');
   if(!j.worker)return toast('⚠️ ใส่ชื่อช่าง');
-  if(!j.customer)return toast('⚠️ เลือกสถานที่');
+  if(!j.customer)return toast($('place').value==='__new__'?'⚠️ พิมพ์ชื่อสถานที่ใหม่':'⚠️ เลือกสถานที่');
   if(j.end&&j.start&&j.end<j.start)return toast('⚠️ เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
   lss('myName',w.split(', ')[0]);
   OUT.push({op:'save',job:j});lss('mj5_out',OUT);
@@ -187,7 +198,7 @@ function fillMonth(el,L,keep){
 }
 function render(){
   var L=view();
-  fillMonth($('fMonth'),L);fillMonth($('sMonth'),L);
+  fillPlaces();fillMonth($('fMonth'),L);fillMonth($('sMonth'),L);
   var ws={};L.forEach(function(j){wl(j).forEach(function(w){ws[w]=1})});
   $('wl').innerHTML=Object.keys(ws).sort().map(function(w){return'<option value="'+esc(w)+'">'}).join('');
   list(L);sum(L);setSt();
@@ -255,7 +266,7 @@ function tab(t){
 }
 fillSelects();resetForm();render();
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
-$('save').onclick=saveJob;$('cancel').onclick=function(){resetForm()};
+$('place').addEventListener('change',function(){togglePlace();if($('place').value==='__new__')$('placeNew').focus()});$('save').onclick=saveJob;$('cancel').onclick=function(){resetForm()};
 ['fMonth','fStatus','fSearch'].forEach(function(i){$(i).addEventListener('input',function(){list(view())})});
 $('sMonth').addEventListener('input',function(){sum(view())});
 $('list').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.e)editJob(Number(b.dataset.e));if(b.dataset.d)delJob(Number(b.dataset.d))});
