@@ -52,7 +52,7 @@ nav button.on{color:var(--p);font-weight:700}
    <input id="placeNew" class="hide" placeholder="พิมพ์ชื่อสถานที่ใหม่" style="margin-top:8px">
    <label>ประเภทงาน</label><select id="type"></select>
    <label>สถานะ</label><select id="status"></select>
-   <div class="row"><div><label>เริ่ม</label><input type="time" id="start"></div><div><label>เสร็จ</label><input type="time" id="end"></div></div>
+   <div class="row"><div><label>เริ่ม</label><input type="time" id="start"></div><div><label>เสร็จ</label><input type="time" id="end"></div></div><small id="ovn" style="display:none;color:#e67e22">🌙 เวลาเสร็จน้อยกว่าเวลาเริ่ม = เสร็จวันถัดไป (+1 วัน)</small>
    <label>รายละเอียดงาน</label><textarea id="details"></textarea>
    <button class="btn" id="save">💾 บันทึกงาน</button>
    <button class="btn alt hide" id="cancel">ยกเลิกการแก้ไข</button>
@@ -68,7 +68,7 @@ nav button.on{color:var(--p);font-weight:700}
  <section id="p-sum" class="hide">
   <div class="card"><select id="sMonth"></select></div>
   <div id="sum"></div>
-  <button class="btn" id="xls">📤 ส่งออก Excel (แยกชีตรายเดือน · 1 ช่าง = 1 แถว)</button>
+  <button class="btn" id="xls">📤 ส่งออก Excel (แยกชีตรายเดือน · 1 งาน = 1 แถว)</button>
  </section>
 </main>
 <nav><button data-t="form" class="on">✍️<br>บันทึก</button><button data-t="list">📋<br>รายการ</button><button data-t="sum">📊<br>สรุป</button></nav>
@@ -107,6 +107,8 @@ function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clear
 
 /* ===== ข้อมูล: JOBS = สำเนาล่าสุดจากเซิร์ฟเวอร์ (แทนที่ทั้งก้อนทุกครั้ง) · OUT = คิวคำสั่งที่ยังไม่ส่ง ===== */
 var JOBS=ls('mj5_cache',[]),OUT=ls('mj5_out',[]),editId=null,busy=false,lastOk=0,errMsg='';
+function dupBadge(j){var f=findDup(j,ALLV);return (f.dup.length?'<div style="margin-top:3px;font-size:13px;font-weight:600;color:#d35400">⚠️ อาจลงซ้ำ (สถานที่+ช่างเดียวกัน วันเดียวกัน)</div>':'')+(f.clash.length?'<div style="margin-top:3px;font-size:13px;font-weight:600;color:#c0392b">⏰ เวลาชนกับงานอื่นของช่างคนเดียวกัน</div>':'')}
+var ALLV=[];
 function view(){
   var m={};JOBS.forEach(function(j){m[j.id]=j});
   OUT.forEach(function(o){
@@ -162,7 +164,7 @@ function togglePlace(){$('placeNew').classList.toggle('hide',$('place').value!==
 function ensurePlace(v){fillPlaces();$('place').value=v||'';togglePlace()}
 function resetForm(){
   editId=null;$('date').value=today();$('worker').value=ls('myName','');$('place').value='';$('placeNew').value='';togglePlace();$('type').value='ไฟฟ้า';$('status').value=DONE;
-  $('start').value='';$('end').value='';$('details').value='';
+  $('start').value='';$('end').value='';$('details').value='';if($('ovn'))$('ovn').style.display='none';
   $('formTitle').textContent='บันทึกงานใหม่';$('save').textContent='💾 บันทึกงาน';$('cancel').classList.add('hide');
 }
 function placeVal(){
@@ -171,13 +173,31 @@ function placeVal(){
   var all=MASTER.concat(extras()),i;for(i=0;i<all.length;i++)if(pn(all[i])===pn(t))return all[i]; // ชื่อซ้ำกับที่มีอยู่ -> ใช้ชื่อเดิม
   return t;
 }
+/* ===== ตรวจงานซ้ำ / เวลาชนกัน ===== */
+function toMin(t){if(!t)return null;var p=String(t).split(':');return +p[0]*60+(+p[1]||0)}
+function span(j){var a=toMin(j.start),b=toMin(j.end);if(a==null||b==null)return null;if(b<a)b+=1440;return[a,b]}
+function sameW(a,b){var A=wl(a).map(pn);return wl(b).filter(function(w){return A.indexOf(pn(w))>=0})}
+function findDup(j,L){
+  var dup=[],clash=[];
+  (L||view()).forEach(function(x){
+    if(String(x.id)===String(j.id)||x.date!==j.date)return;
+    var ws=sameW(j,x);if(!ws.length)return;
+    if(pn(x.customer)===pn(j.customer)){dup.push({j:x,w:ws});return}
+    var a=span(j),b=span(x);if(a&&b&&a[0]<b[1]&&b[0]<a[1])clash.push({j:x,w:ws});
+  });
+  return{dup:dup,clash:clash};
+}
+function dupLine(o){var x=o.j;return '• '+x.customer+' '+((x.start||x.end)?(x.start||'?')+'–'+(x.end||'?')+' น.':'')+' ('+o.w.join(', ')+')'}
 function saveJob(){
   var w=$('worker').value.split(/\s*[,،]\s*/).filter(Boolean).join(', ');
   var j={id:editId||Date.now()*100+Math.floor(Math.random()*100),date:$('date').value,worker:w,customer:placeVal(),type:$('type').value,status:$('status').value,details:$('details').value.trim(),start:$('start').value,end:$('end').value};
   if(!j.date)return toast('⚠️ เลือกวันที่');
   if(!j.worker)return toast('⚠️ ใส่ชื่อช่าง');
   if(!j.customer)return toast($('place').value==='__new__'?'⚠️ พิมพ์ชื่อสถานที่ใหม่':'⚠️ เลือกสถานที่');
-  if(j.end&&j.start&&j.end<j.start)return toast('⚠️ เวลาเสร็จต้องไม่ก่อนเวลาเริ่ม');
+  var f=findDup(j),msg='';
+  if(f.dup.length)msg+='⚠️ อาจเป็นงานซ้ำ!\nวันที่ '+j.date+' มีงานที่ '+j.customer+' ของช่างคนเดียวกันอยู่แล้ว:\n'+f.dup.map(dupLine).join('\n')+'\n\n';
+  if(f.clash.length)msg+='⏰ เวลาชนกัน!\nช่างคนเดียวกันมีงานที่อื่นในช่วงเวลาเดียวกัน:\n'+f.clash.map(dupLine).join('\n')+'\n\n';
+  if(msg&&!confirm(msg+'ยังต้องการบันทึกต่อหรือไม่?'))return;
   lss('myName',w.split(', ')[0]);
   OUT.push({op:'save',job:j});lss('mj5_out',OUT);
   var wasEdit=!!editId;resetForm();render();toast(wasEdit?'✅ แก้ไขแล้ว':'✅ บันทึกแล้ว');sync();
@@ -185,7 +205,7 @@ function saveJob(){
 function editJob(id){
   var j=view().filter(function(x){return x.id===id})[0];if(!j)return;
   editId=id;$('date').value=j.date;$('worker').value=j.worker;ensurePlace(j.customer);$('type').value=j.type||'อื่นๆ';
-  $('status').value=j.status===DONE?DONE:WIP;$('start').value=j.start||'';$('end').value=j.end||'';$('details').value=j.details||'';
+  $('status').value=j.status===DONE?DONE:WIP;$('start').value=j.start||'';$('end').value=j.end||'';$('details').value=j.details||'';chkOvn();
   $('formTitle').textContent='แก้ไขงาน';$('save').textContent='💾 บันทึกการแก้ไข';$('cancel').classList.remove('hide');tab('form');scrollTo(0,0);
 }
 function delJob(id){if(!confirm('ลบงานนี้?'))return;OUT.push({op:'remove',id:id});lss('mj5_out',OUT);render();sync()}
@@ -198,7 +218,7 @@ function fillMonth(el,L,keep){
   el.value=ms.indexOf(cur)>=0?cur:ms[0];
 }
 function render(){
-  var L=view();
+  var L=view();ALLV=L;
   fillPlaces();fillMonth($('fMonth'),L);fillMonth($('sMonth'),L);
   var ws={};L.forEach(function(j){wl(j).forEach(function(w){ws[w]=1})});
   $('wl').innerHTML=Object.keys(ws).sort().map(function(w){return'<option value="'+esc(w)+'">'}).join('');
@@ -211,8 +231,8 @@ function list(L){
       (!q||[j.worker,j.customer,j.details,j.type].join(' ').toLowerCase().indexOf(q)>=0)
   }).sort(function(a,b){return b.date.localeCompare(a.date)||(b.start||'').localeCompare(a.start||'')||b.id-a.id});
   $('list').innerHTML=A.length?A.map(function(j){
-    var t=(j.start||j.end)?(j.start||'?')+'–'+(j.end||'?')+' น.':'';
-    return'<div class="card job'+(j.status===DONE?'':' wip')+'"><h3>'+esc(j.customer)+'</h3><small>'+esc(j.date)+' '+esc(t)+' · '+esc(j.type)+(j.pending?' · ⏳ รอส่ง':'')+'</small><div>'+
+    var t=(j.start||j.end)?(j.start||'?')+'–'+(j.end||'?')+' น.'+(isOvn(j)?' (+1 วัน)':''):'';
+    return'<div class="card job'+(j.status===DONE?'':' wip')+'"><h3>'+esc(j.customer)+'</h3><small>'+esc(j.date)+' '+esc(t)+' · '+esc(j.type)+(j.pending?' · ⏳ รอส่ง':'')+'</small>'+dupBadge(j)+'<div>'+
       wl(j).map(function(w){return'<span class="chip">👷 '+esc(w)+'</span>'}).join('')+'</div>'+
       (j.details?'<div style="margin-top:4px;white-space:pre-wrap">'+esc(j.details)+'</div>':'')+
       '<div style="margin-top:4px;font-size:13px;color:var(--mu)">'+esc(j.status)+'</div>'+
@@ -237,9 +257,17 @@ function exportXls(){
   var ms=Object.keys(by).sort();if(!ms.length)return toast('ยังไม่มีข้อมูล');
   var wb=XLSX.utils.book_new();
   ms.forEach(function(m){
-    var rows=[['วันที่','เริ่ม','เสร็จ','ช่าง','สถานที่','ประเภท','รายละเอียด','สถานะ']];
-    by[m].sort(function(a,b){return a.date.localeCompare(b.date)}).forEach(function(j){wl(j).forEach(function(w){rows.push([j.date,j.start||'',j.end||'',w,j.customer,j.type,j.details,j.status])})});
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),m);
+    var rows=[['วันที่','เริ่ม','เสร็จ','ช่าง','จำนวนช่าง','สถานที่','ประเภท','รายละเอียด','สถานะ']];
+    /* รวมงานเดียวกันที่เคยถูกบันทึกแยกแถวตามช่าง (ข้อมูลเก่า) ให้เป็นแถวเดียว */
+    var g={},order=[];
+    by[m].sort(function(a,b){return a.date.localeCompare(b.date)||(a.start||'').localeCompare(b.start||'')}).forEach(function(j){
+      var k=[j.date,j.start||'',j.end||'',pn(j.customer),j.type||'',String(j.details||'').trim(),j.status].join('|');
+      if(!g[k]){g[k]={j:j,ws:[]};order.push(k)}
+      wl(j).forEach(function(w){if(g[k].ws.map(pn).indexOf(pn(w))<0)g[k].ws.push(w)});
+    });
+    order.forEach(function(k){var j=g[k].j,ws=g[k].ws;rows.push([j.date,j.start||'',(j.end||'')+(isOvn(j)?' (+1 วัน)':''),ws.join(', '),ws.length,j.customer,j.type,j.details,j.status])});
+    var sh=XLSX.utils.aoa_to_sheet(rows);sh['!cols']=[{wch:11},{wch:7},{wch:14},{wch:28},{wch:8},{wch:24},{wch:14},{wch:40},{wch:24}];
+    XLSX.utils.book_append_sheet(wb,sh,m);
   });
   XLSX.writeFile(wb,'งานช่าง_'+today()+'.xlsx');
 }
@@ -265,6 +293,9 @@ function tab(t){
   ['form','list','sum'].forEach(function(k){$('p-'+k).classList.toggle('hide',k!==t)});
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
 }
+function isOvn(j){return !!(j.start&&j.end&&j.end<j.start)}
+function chkOvn(){$('ovn').style.display=isOvn({start:$('start').value,end:$('end').value})?'block':'none'}
+$('start').addEventListener('input',chkOvn);$('end').addEventListener('input',chkOvn);
 fillSelects();resetForm();render();
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
 $('place').addEventListener('change',function(){togglePlace();if($('place').value==='__new__')$('placeNew').focus()});$('save').onclick=saveJob;$('cancel').onclick=function(){resetForm()};
